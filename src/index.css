@@ -1,0 +1,60 @@
+.Header{
+  padding-left: 10px;
+  padding-right: 10px;
+  height: 50px;
+  background-color: #00BAFF;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid #009bd3;
+  position:sticky;
+}
+
+.LeftAligned{
+  width:100%;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.RightAligned{
+  width:100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ProfileImg{
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.Interactable{
+  transition: scale 0.15s ease;
+  cursor: pointer; 
+}
+
+.Interactable:hover{
+  scale: 1.1;
+}
+
+h1{
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+  letter-spacing: -2px;
+}
+
+*{
+  margin: 0;
+  padding: 0;
+}
+
+body{
+  min-height: 100vh;
+  color: #e6edf3;
+  background-color: #0d1117;
+}
+
+#root{
+  min-height: 100vh;
+  background: #0d1117;
+}
