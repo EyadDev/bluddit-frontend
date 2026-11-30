@@ -1,14 +1,14 @@
-import ProfileIcon from './ProfileIcon'
+import UserAvatar from './UserAvatar'
 
 export default function Header() {
   return (
-    <div className="Header"> 
-        <div className="LeftAligned">
-            <h1 className="SiteName"> bluddit </h1>      
+      <header className="site-header">
+        <div className="site-header__brand">
+          <h1>bluddit</h1>
         </div>
-        <div className="RightAligned">
-            <ProfileIcon/>
-        </div>   
-    </div>
+        <div className="site-header__actions">
+          <UserAvatar />
+        </div>
+      </header>
     ) 
 }

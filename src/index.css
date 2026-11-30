@@ -1,4 +1,4 @@
-.Header{
+.site-header{
   padding-left: 10px;
   padding-right: 10px;
   height: 50px;
@@ -9,33 +9,97 @@
   position:sticky;
 }
 
-.LeftAligned{
-  width:100%;
+.site-header__brand{
+  flex: 1;
   display: flex;
   justify-content: flex-start;
 }
 
-.RightAligned{
-  width:100%;
+.site-header__actions{
+  flex: 1;
   display: flex;
   justify-content: flex-end;
 }
 
-.ProfileImg{
+.community-identity{
+  flex: 2.5;
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-left: 12px;
+}
+
+.community-right{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.community-actions{
+  display: flex;
+  justify-content: flex-end;
+}
+
+.community-sidebar{
+  margin: 5px;
+  padding: 10px;
+  background-color:#000000;
+}
+
+.community-layout{
+  display: flex;
+}
+
+.page-shell{
+  display:flex;
+  justify-content: center;
+}
+
+.avatar{
   display: block;
-  width: 36px;
-  height: 36px;
   object-fit: cover;
   border-radius: 50%;
-}
-
-.Interactable{
   transition: scale 0.15s ease;
-  cursor: pointer; 
 }
 
-.Interactable:hover{
+.interactable{
+  cursor: pointer;
+}
+
+.interactable:hover{
   scale: 1.1;
+}
+
+.button{
+  margin: 5px;
+  padding: 0px 20px 0px 20px;
+  height: 30px;
+  border:1px solid #e6edf3;
+  background-color: #0d1117;
+   border-radius: 16px;
+}
+
+.community-avatar{
+  position: relative;
+  width: 72px;
+  height: 72px;
+  bottom: 36px;   
+}
+
+.user-avatar{
+  width: 36px;
+  height: 36px;
+}
+
+.community-banner{
+  width: 100%;
+  height: auto;
+}
+
+.community-page{
+  width: 1000px;
+  margin: 10px;
 }
 
 h1{
@@ -43,9 +107,14 @@ h1{
   letter-spacing: -2px;
 }
 
+h2, h3, p{
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+}
+
 *{
   margin: 0;
   padding: 0;
+  color: #e6edf3;
 }
 
 body{
