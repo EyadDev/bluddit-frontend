@@ -1,5 +1,4 @@
 import { Routes, Route } from 'react-router'
-import '../styles/App.css'
 import MainFeed from '../pages/MainFeed'
 import CommunityCreatePage from '../pages/community/CommunityCreatePage'
 import CommunityPage from '../pages/community/CommunityPage'

@@ -1,0 +1,40 @@
+import UserAvatar from './UserAvatar'
+
+export default function CommunitySidebar({
+  name,
+  description,
+  memberCount,
+  rules,
+  ownerName,
+}) {
+  return (
+    <aside className="community-sidebar" aria-label={`${name} information`}>
+      <section className="community-sidebar__section">
+        <h2>{name}</h2>
+        <p>{description}</p>
+        <p className="community-sidebar__member-count">
+          <strong>{memberCount}</strong> members
+        </p>
+      </section>
+
+      <section className="community-sidebar__section">
+        <h2>Community rules</h2>
+        <ol className="community-sidebar__rules">
+          {rules.map((rule, index) => (
+            <li key={rule}>
+              <span>{index + 1}.</span> {rule}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="community-sidebar__section community-sidebar__owner">
+        <h2>Community owner</h2>
+        <div className="community-sidebar__owner-profile">
+          <UserAvatar alt={`${ownerName} profile`} />
+          <span>{ownerName}</span>
+        </div>
+      </section>
+    </aside>
+  )
+}

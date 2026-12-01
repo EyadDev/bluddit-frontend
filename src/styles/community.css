@@ -1,0 +1,146 @@
+.page-shell {
+  display: flex;
+  justify-content: center;
+}
+
+.community-page {
+  width: min(1000px, 100%);
+  margin: 16px;
+}
+
+.community-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--border-radius);
+}
+
+.community-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.community-main-content {
+  flex: 2.5;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.community-identity {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+}
+
+.community-identity__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.community-identity h1 {
+  letter-spacing: -1px;
+}
+
+.community-avatar {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-top: -36px;
+  border: 4px solid #0d1117;
+}
+
+.community-right {
+  flex: 1;
+  min-width: 280px;
+}
+
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-left: -5px;
+}
+
+.community-actions .button {
+  white-space: nowrap;
+}
+
+.community-feed {
+  min-width: 0;
+}
+
+.community-sidebar {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid #30363d;
+  border-radius: var(--border-radius);
+  background-color: #161b22;
+}
+
+.community-sidebar__section {
+  padding: 16px;
+  border-bottom: 1px solid #30363d;
+}
+
+.community-sidebar__section:last-child {
+  border-bottom: 0;
+}
+
+.community-sidebar__section h2 {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.community-sidebar__section p {
+  color: #c9d1d9;
+  line-height: 1.5;
+}
+
+.community-sidebar__member-count {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.community-sidebar__rules {
+  display: grid;
+  gap: 10px;
+  padding-left: 0;
+  list-style: none;
+  color: #c9d1d9;
+  line-height: 1.45;
+}
+
+.community-sidebar__rules span {
+  margin-right: 5px;
+  color: #8b949e;
+}
+
+.community-sidebar__owner-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.community-sidebar__owner-profile .user-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 700px) {
+  .community-layout {
+    flex-direction: column;
+  }
+
+  .community-main-content,
+  .community-right {
+    width: 100%;
+  }
+
+  .community-right {
+    min-width: 0;
+  }
+}
