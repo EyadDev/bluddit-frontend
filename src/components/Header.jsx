@@ -4,7 +4,6 @@
 //BONUS: c.implement DMs button 
 
 import CommunityCreatePage from '../pages/community/CommunityCreatePage'
-import DMsAvatar from './DMsAvatar'
 import UserAvatar from './UserAvatar'
 import { Link } from 'react-router'
 
@@ -19,12 +18,6 @@ export default function Header() {
         <div className="site-header__actions">
           <Link to="/profile">{/* will this route right?? */}
             <UserAvatar />
-          </Link>
-          
-          <DMsAvatar />{/* implement later */}
-
-          <Link to="/post/create">
-           <button type="button" className="interactable button"> Create Post </button>
           </Link>
         </div>
       </header>
