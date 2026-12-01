@@ -67,6 +67,17 @@
   background-color: #0d1117;
 }
 
+.textfield {
+  flex: 1;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #30363d;
+  border-radius: var(--border-radius);
+  background-color: #161b22;
+  color: #e6edf3;
+  cursor: text;
+}
+
 .user-avatar {
   width: 36px;
   height: 36px;

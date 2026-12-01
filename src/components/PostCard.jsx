@@ -1,18 +1,7 @@
-import { useState } from 'react'
 import UserAvatar from './UserAvatar'
-import likeUnclicked from '../assets/like_unclicked.png'
-import likeClicked from '../assets/like_clicked.png'
+import PostActions from './PostActions'
 
 export default function PostCard({ post }) {
-  const [vote, setVote] = useState(0)
-  const positiveVotes = post.positiveVotes + (vote === 1 ? 1 : 0)
-  const negativeVotes = post.negativeVotes + (vote === -1 ? 1 : 0)
-  const totalVotes = positiveVotes - negativeVotes
-
-  function handleVote(nextVote) {
-    setVote((currentVote) => currentVote === nextVote ? 0 : nextVote)
-  }
-
   return (
     <article className="interactable post-card">
       <div className="post-card__thumbnail">
@@ -41,37 +30,12 @@ export default function PostCard({ post }) {
 
         <h2 className="post-card__title">{post.title}</h2>
 
-        <div
-          className={`post-card__votes${vote === 1 ? ' is-liked' : ''}${vote === -1 ? ' is-disliked' : ''}`}
-          role="group"
-          aria-label="Post votes"
-        >
-          <button
-            className={`interactable post-card__vote-button${vote === 1 ? ' is-active' : ''}`}
-            type="button"
-            aria-label="Like post"
-            aria-pressed={vote === 1}
-            onClick={() => handleVote(1)}
-          >
-            <img className="post-card__vote-icon--outline" src={likeUnclicked} alt="" />
-            <img className="post-card__vote-icon--filled" src={likeClicked} alt="" />
-          </button>
-          <span
-            className="post-card__vote-count"
-            aria-label={`${totalVotes} total votes`}
-          >
-            {totalVotes}
-          </span>
-          <button
-            className={`interactable post-card__vote-button post-card__vote-button--dislike${vote === -1 ? ' is-active' : ''}`}
-            type="button"
-            aria-label="Dislike post"
-            aria-pressed={vote === -1}
-            onClick={() => handleVote(-1)}
-          >
-            <img className="post-card__vote-icon--outline" src={likeUnclicked} alt="" />
-            <img className="post-card__vote-icon--filled" src={likeClicked} alt="" />
-          </button>
+        <div className="post-card__actions">
+          <PostActions
+            positiveVotes={post.positiveVotes}
+            negativeVotes={post.negativeVotes}
+            replyCount={post.replyCount}
+          />
         </div>
       </div>
     </article>
