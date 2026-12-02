@@ -1,3 +1,372 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import usePointerGlow from '../../hooks/usePointerGlow'
+import Button from '../../components/Button'
+
+const tabs = [
+  { id: 'account', label: 'Account' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'preferences', label: 'Preferences' },
+]
+
+const initialForm = {
+  email: 'user@example.com',
+  username: 'u/default-user',
+  displayName: 'Default User',
+  about: '',
+  password: '',
+  confirmPassword: '',
+  autoplay: true,
+  emailUpdates: true,
+}
+
+function SettingsRow({ label, description, controlId, children }) {
+  const labelContent = (
+    <>
+      <span className="settings-row__title">{label}</span>
+      {description && <span className="settings-row__description">{description}</span>}
+    </>
+  )
+
+  return (
+    <div className="settings-row">
+      {controlId ? (
+        <label className="settings-row__label" htmlFor={controlId}>
+          {labelContent}
+        </label>
+      ) : (
+        <div className="settings-row__label">{labelContent}</div>
+      )}
+      <div className="settings-row__control">{children}</div>
+    </div>
+  )
+}
+
+function validate(tab, form) {
+  const errors = {}
+  const email = form.email.trim()
+  const username = form.username.trim()
+
+  if (tab === 'account') {
+    if (!email) {
+      errors.email = 'Email is required.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Enter a valid email address.'
+    }
+
+    if (form.password || form.confirmPassword) {
+      if (!form.password) {
+        errors.password = 'Enter a new password.'
+      } else if (form.password.length < 8) {
+        errors.password = 'Password must be at least 8 characters.'
+      }
+
+      if (!form.confirmPassword) {
+        errors.confirmPassword = 'Please re-enter your new password.'
+      } else if (form.confirmPassword !== form.password) {
+        errors.confirmPassword = 'Passwords do not match.'
+      }
+    }
+  }
+
+  if (tab === 'profile') {
+    if (!username) {
+      errors.username = 'Username is required.'
+    } else if (username.length < 3 || username.length > 20) {
+      errors.username = 'Username must be between 3 and 20 characters.'
+    }
+  }
+
+  return errors
+}
+
 export default function ProfileSettingsPage() {
-  return <div>My Settings Page</div>
+  const [activeTab, setActiveTab] = useState('account')
+  const [form, setForm] = useState(initialForm)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('')
+  const { surfaceRef, glowRef, handlePointerMove, handlePointerLeave } = usePointerGlow(16)
+
+  function handleChange(event) {
+    const { name, value, type, checked } = event.target
+    setForm((currentForm) => ({
+      ...currentForm,
+      [name]: type === 'checkbox' ? checked : value,
+    }))
+    setErrors((currentErrors) => ({ ...currentErrors, [name]: undefined }))
+    setStatus('')
+  }
+
+  function handleTabChange(tabId) {
+    setActiveTab(tabId)
+    setErrors({})
+    setStatus('')
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const nextErrors = validate(activeTab, form)
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
+      setStatus('')
+      return
+    }
+
+    setErrors({})
+    setForm((currentForm) => ({
+      ...currentForm,
+      password: '',
+      confirmPassword: '',
+    }))
+    const activeLabel = tabs.find((tab) => tab.id === activeTab)?.label || 'Profile'
+    setStatus(`Your ${activeLabel.toLowerCase()} settings were saved.`)
+  }
+
+  return (
+    <main className="page-shell">
+      <div
+        ref={surfaceRef}
+        className="settings-stage"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+      >
+        <div ref={glowRef} className="settings-stage__glow" aria-hidden="true" />
+
+        <section className="settings-panel" aria-labelledby="settings-heading">
+          <header className="settings-panel__header">
+            <div>
+              <h1 id="settings-heading">Settings</h1>
+              <p>Manage your account, profile, and viewing preferences.</p>
+            </div>
+            <Link className="settings-panel__back" to="/profile">
+              Back to profile
+            </Link>
+          </header>
+
+          <nav className="settings-tabs" role="tablist" aria-label="Settings sections">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                id={`settings-tab-${tab.id}`}
+                className={`settings-tabs__tab${activeTab === tab.id ? ' is-active' : ''}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`settings-panel-${tab.id}`}
+                onClick={() => handleTabChange(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          <form className="settings-form" onSubmit={handleSubmit} noValidate>
+            <div
+              id={`settings-panel-${activeTab}`}
+              role="tabpanel"
+              aria-labelledby={`settings-tab-${activeTab}`}
+            >
+              {activeTab === 'account' && (
+                <section className="settings-section">
+                  <h2>General</h2>
+                  <p className="settings-section__description">
+                    These details are used to sign in and secure your account.
+                  </p>
+
+                  <SettingsRow
+                    label="Email address"
+                    description="Used for login and account recovery."
+                    controlId="settings-email"
+                  >
+                    <input
+                      id="settings-email"
+                      className="textfield settings-input"
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={handleChange}
+                      aria-invalid={errors.email ? 'true' : undefined}
+                      aria-describedby={errors.email ? 'settings-email-error' : undefined}
+                    />
+                    {errors.email && (
+                      <p className="settings-error" id="settings-email-error" role="alert">
+                        {errors.email}
+                      </p>
+                    )}
+                  </SettingsRow>
+
+                  <SettingsRow
+                    label="Password"
+                    description="Leave both fields blank to keep your current password."
+                    controlId="settings-password"
+                  >
+                    <div className="settings-field-stack">
+                      <input
+                        id="settings-password"
+                        className="textfield settings-input"
+                        type="password"
+                        name="password"
+                        placeholder="New password"
+                        autoComplete="new-password"
+                        value={form.password}
+                        onChange={handleChange}
+                        aria-invalid={errors.password ? 'true' : undefined}
+                        aria-describedby={errors.password ? 'settings-password-error' : undefined}
+                      />
+                      <input
+                        className="textfield settings-input"
+                        type="password"
+                        name="confirmPassword"
+                        placeholder="Re-enter new password"
+                        autoComplete="new-password"
+                        aria-label="Re-enter new password"
+                        value={form.confirmPassword}
+                        onChange={handleChange}
+                        aria-invalid={errors.confirmPassword ? 'true' : undefined}
+                        aria-describedby={
+                          errors.confirmPassword ? 'settings-confirm-password-error' : undefined
+                        }
+                      />
+                      {errors.password && (
+                        <p className="settings-error" id="settings-password-error" role="alert">
+                          {errors.password}
+                        </p>
+                      )}
+                      {errors.confirmPassword && (
+                        <p
+                          className="settings-error"
+                          id="settings-confirm-password-error"
+                          role="alert"
+                        >
+                          {errors.confirmPassword}
+                        </p>
+                      )}
+                    </div>
+                  </SettingsRow>
+                </section>
+              )}
+
+              {activeTab === 'profile' && (
+                <section className="settings-section">
+                  <h2>Public profile</h2>
+                  <p className="settings-section__description">
+                    This information appears on your profile and next to your activity.
+                  </p>
+
+                  <SettingsRow
+                    label="Username"
+                    description="Your unique name on Bluddit."
+                    controlId="settings-username"
+                  >
+                    <input
+                      id="settings-username"
+                      className="textfield settings-input"
+                      type="text"
+                      name="username"
+                      autoComplete="username"
+                      value={form.username}
+                      onChange={handleChange}
+                      aria-invalid={errors.username ? 'true' : undefined}
+                      aria-describedby={errors.username ? 'settings-username-error' : undefined}
+                    />
+                    {errors.username && (
+                      <p className="settings-error" id="settings-username-error" role="alert">
+                        {errors.username}
+                      </p>
+                    )}
+                  </SettingsRow>
+
+                  <SettingsRow
+                    label="Display name"
+                    description="Shown next to your posts. Optional."
+                    controlId="settings-display-name"
+                  >
+                    <input
+                      id="settings-display-name"
+                      className="textfield settings-input"
+                      type="text"
+                      name="displayName"
+                      maxLength={50}
+                      value={form.displayName}
+                      onChange={handleChange}
+                    />
+                  </SettingsRow>
+
+                  <SettingsRow
+                    label="About you"
+                    description="A short bio for your profile."
+                    controlId="settings-about"
+                  >
+                    <textarea
+                      id="settings-about"
+                      className="textfield settings-textarea"
+                      name="about"
+                      rows={4}
+                      maxLength={300}
+                      placeholder="Tell people a little about yourself"
+                      value={form.about}
+                      onChange={handleChange}
+                    />
+                    <span className="settings-counter">{form.about.length}/300</span>
+                  </SettingsRow>
+                </section>
+              )}
+
+              {activeTab === 'preferences' && (
+                <section className="settings-section">
+                  <h2>Viewing preferences</h2>
+                  <p className="settings-section__description">
+                    Choose how Bluddit looks and behaves for you.
+                  </p>
+
+                  <SettingsRow
+                    label="Autoplay media"
+                    description="Play videos automatically while you browse."
+                  >
+                    <label className="settings-toggle">
+                      <input
+                        type="checkbox"
+                        name="autoplay"
+                        checked={form.autoplay}
+                        onChange={handleChange}
+                        aria-label="Autoplay media"
+                      />
+                      <span className="settings-toggle__track" aria-hidden="true" />
+                    </label>
+                  </SettingsRow>
+
+                  <SettingsRow
+                    label="Email updates"
+                    description="Receive occasional updates about Bluddit."
+                  >
+                    <label className="settings-toggle">
+                      <input
+                        type="checkbox"
+                        name="emailUpdates"
+                        checked={form.emailUpdates}
+                        onChange={handleChange}
+                        aria-label="Email updates"
+                      />
+                      <span className="settings-toggle__track" aria-hidden="true" />
+                    </label>
+                  </SettingsRow>
+                </section>
+              )}
+            </div>
+
+            <div className="settings-actions">
+              {status && (
+                <p className="settings-status" role="status">
+                  {status}
+                </p>
+              )}
+              <Button text="Save changes" type="submit" />
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  )
 }

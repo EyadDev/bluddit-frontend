@@ -1,3 +1,5 @@
+import CommunityForm from '../../components/CommunityForm'
+
 export default function CommunityCreatePage() {
-  return <div>Create Community Page</div>
+  return <CommunityForm mode="create" cancelTo="/" />
 }

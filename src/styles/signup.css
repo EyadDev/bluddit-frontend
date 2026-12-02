@@ -1,0 +1,119 @@
+.signup-page {
+  width: min(420px, calc(100% - 32px));
+  margin: 48px 16px;
+}
+
+.signup-card {
+  padding: 28px;
+  border: 1px solid #30363d;
+  border-radius: var(--border-radius);
+  background-color: #161b22;
+}
+
+.signup-card__header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.signup-card__header h1 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+}
+
+.signup-card__header p {
+  color: #8b949e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signup-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.signup-form__label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.signup-form__input {
+  flex: none;
+  width: 100%;
+  height: 40px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.signup-form__input::placeholder {
+  color: #6e7681;
+}
+
+.signup-form__input:focus-visible {
+  border-color: #00BAFF;
+  outline: 2px solid #00BAFF;
+  outline-offset: 2px;
+}
+
+.signup-form__input[aria-invalid='true'] {
+  border-color: #ff7b72;
+}
+
+.signup-form__error {
+  color: #ff7b72;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.signup-form__status {
+  color: #3fb950;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.signup-form .button {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.signup-form .button:focus-visible {
+  outline: 2px solid #00BAFF;
+  outline-offset: 2px;
+}
+
+.signup-card__footer {
+  margin-top: 20px;
+  color: #8b949e;
+  font-size: 13px;
+  text-align: center;
+}
+
+.signup-card__footer a {
+  color: #00BAFF;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.signup-card__footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .signup-page {
+    margin-top: 24px;
+  }
+
+  .signup-card {
+    padding: 20px;
+  }
+}
