@@ -11,11 +11,15 @@ import PostEditPage from '../pages/post/PostEditPage'
 import SignupPage from '../pages/auth/SignupPage'
 import LoginPage from '../pages/auth/LoginPage'
 import Header from '../components/Header'
+import LeftSidebar from '../components/LeftSidebar'
 
 function App() {
   return (
     <>
       <Header/>
+      <div className ="app-body">
+      <LeftSidebar/>
+       <main className="app-content" >
       <Routes>
         <Route path="/" element={<MainFeed />} />
         <Route path="/community/create" element={<CommunityCreatePage />} />
@@ -30,6 +34,8 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
       </Routes>
+      </main>
+      </div>
     </>
   )
 }
