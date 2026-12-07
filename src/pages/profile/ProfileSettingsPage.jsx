@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import usePointerGlow from '../../hooks/usePointerGlow'
+import useProfileAssets, { setProfileAsset } from '../../hooks/useProfileAssets'
 import Button from '../../components/Button'
 
 const tabs = [
@@ -18,6 +19,47 @@ const initialForm = {
   confirmPassword: '',
   autoplay: true,
   emailUpdates: true,
+}
+
+const IMAGE_LIMITS = {
+  avatar: { width: 512, height: 512, label: 'Profile picture' },
+  banner: { width: 1600, height: 640, label: 'Banner' },
+}
+
+function readImageFile(file, maxWidth, maxHeight) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+
+    reader.onerror = () => reject(new Error('Could not read that file.'))
+
+    reader.onload = () => {
+      const image = new Image()
+
+      image.onerror = () => reject(new Error('That file is not a valid image.'))
+
+      image.onload = () => {
+        const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height)
+        const width = Math.max(1, Math.round(image.width * scale))
+        const height = Math.max(1, Math.round(image.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+
+        const context = canvas.getContext('2d')
+        if (!context) {
+          resolve(String(reader.result))
+          return
+        }
+
+        context.drawImage(image, 0, 0, width, height)
+        resolve(canvas.toDataURL('image/jpeg', 0.85))
+      }
+
+      image.src = String(reader.result)
+    }
+
+    reader.readAsDataURL(file)
+  })
 }
 
 function SettingsRow({ label, description, controlId, children }) {
@@ -81,11 +123,19 @@ function validate(tab, form) {
 }
 
 export default function ProfileSettingsPage() {
-  const [activeTab, setActiveTab] = useState('account')
+  const [searchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(() =>
+    tabs.some((tab) => tab.id === requestedTab) ? requestedTab : 'account',
+  )
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
+  const [imageStatus, setImageStatus] = useState('')
+  const [imageError, setImageError] = useState('')
+  const { avatar, banner } = useProfileAssets()
   const { surfaceRef, glowRef, handlePointerMove, handlePointerLeave } = usePointerGlow(16)
+
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target
@@ -101,6 +151,46 @@ export default function ProfileSettingsPage() {
     setActiveTab(tabId)
     setErrors({})
     setStatus('')
+    setImageStatus('')
+    setImageError('')
+  }
+
+  async function handleImageChange(event, kind) {
+    const input = event.target
+    const file = input.files?.[0]
+    input.value = ''
+
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setImageError('Choose an image file such as JPG, PNG, or GIF.')
+      setImageStatus('')
+      return
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      setImageError('That image is larger than 8 MB.')
+      setImageStatus('')
+      return
+    }
+
+    const limit = IMAGE_LIMITS[kind]
+
+    try {
+      const dataUrl = await readImageFile(file, limit.width, limit.height)
+      setProfileAsset(kind, dataUrl)
+      setImageError('')
+      setImageStatus(`${limit.label} updated.`)
+    } catch {
+      setImageError('Could not load that image. Try a different file.')
+      setImageStatus('')
+    }
+  }
+
+  function handleImageRemove(kind) {
+    setProfileAsset(kind, '')
+    setImageError('')
+    setImageStatus(`${IMAGE_LIMITS[kind].label} removed.`)
   }
 
   function handleSubmit(event) {
@@ -249,69 +339,167 @@ export default function ProfileSettingsPage() {
               )}
 
               {activeTab === 'profile' && (
-                <section className="settings-section">
-                  <h2>Public profile</h2>
-                  <p className="settings-section__description">
-                    This information appears on your profile and next to your activity.
-                  </p>
+                <>
+                  <section className="settings-section">
+                    <h2>Profile images</h2>
+                    <p className="settings-section__description">
+                      Choose the banner and profile picture shown on your profile. Images are saved
+                      in this browser.
+                    </p>
 
-                  <SettingsRow
-                    label="Username"
-                    description="Your unique name on Bluddit."
-                    controlId="settings-username"
-                  >
-                    <input
-                      id="settings-username"
-                      className="textfield settings-input"
-                      type="text"
-                      name="username"
-                      autoComplete="username"
-                      value={form.username}
-                      onChange={handleChange}
-                      aria-invalid={errors.username ? 'true' : undefined}
-                      aria-describedby={errors.username ? 'settings-username-error' : undefined}
-                    />
-                    {errors.username && (
-                      <p className="settings-error" id="settings-username-error" role="alert">
-                        {errors.username}
+                    <div className="settings-media">
+                      <div className="settings-media__item">
+                        <div
+                          className="settings-media__banner"
+                          style={banner ? { backgroundImage: `url("${banner}")` } : undefined}
+                        >
+                          {!banner && (
+                            <span className="settings-media__empty">No banner selected</span>
+                          )}
+                        </div>
+                        <div className="settings-media__meta">
+                          <div>
+                            <span className="settings-media__title">Banner</span>
+                            <span className="settings-media__description">
+                              Appears at the top of your profile card.
+                            </span>
+                          </div>
+                          <div className="settings-media__actions">
+                            <label className="interactable button settings-media__upload">
+                              Change banner
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(event) => handleImageChange(event, 'banner')}
+                              />
+                            </label>
+                            {banner && (
+                              <button
+                                className="settings-media__remove"
+                                type="button"
+                                onClick={() => handleImageRemove('banner')}
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="settings-media__item">
+                        <div className="settings-media__identity">
+                          <span className="settings-media__avatar">
+                            {avatar ? (
+                              <img src={avatar} alt="Profile picture preview" />
+                            ) : (
+                              <span className="settings-media__avatar-empty" aria-hidden="true">
+                                +
+                              </span>
+                            )}
+                          </span>
+                          <div className="settings-media__identity-body">
+                            <span className="settings-media__title">Profile picture</span>
+                            <span className="settings-media__description">
+                              Shown next to your activity. Square images work best.
+                            </span>
+                            <div className="settings-media__actions">
+                              <label className="interactable button settings-media__upload">
+                                Change picture
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(event) => handleImageChange(event, 'avatar')}
+                                />
+                              </label>
+                              {avatar && (
+                                <button
+                                  className="settings-media__remove"
+                                  type="button"
+                                  onClick={() => handleImageRemove('avatar')}
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {(imageError || imageStatus) && (
+                      <p
+                        className={`settings-media__feedback${imageError ? ' is-error' : ''}`}
+                        role={imageError ? 'alert' : 'status'}
+                      >
+                        {imageError || imageStatus}
                       </p>
                     )}
-                  </SettingsRow>
+                  </section>
 
-                  <SettingsRow
-                    label="Display name"
-                    description="Shown next to your posts. Optional."
-                    controlId="settings-display-name"
-                  >
-                    <input
-                      id="settings-display-name"
-                      className="textfield settings-input"
-                      type="text"
-                      name="displayName"
-                      maxLength={50}
-                      value={form.displayName}
-                      onChange={handleChange}
-                    />
-                  </SettingsRow>
+                  <section className="settings-section">
+                    <h2>Public profile</h2>
+                    <p className="settings-section__description">
+                      This information appears on your profile and next to your activity.
+                    </p>
 
-                  <SettingsRow
-                    label="About you"
-                    description="A short bio for your profile."
-                    controlId="settings-about"
-                  >
-                    <textarea
-                      id="settings-about"
-                      className="textfield settings-textarea"
-                      name="about"
-                      rows={4}
-                      maxLength={300}
-                      placeholder="Tell people a little about yourself"
-                      value={form.about}
-                      onChange={handleChange}
-                    />
-                    <span className="settings-counter">{form.about.length}/300</span>
-                  </SettingsRow>
-                </section>
+                    <SettingsRow
+                      label="Username"
+                      description="Your unique name on Bluddit."
+                      controlId="settings-username"
+                    >
+                      <input
+                        id="settings-username"
+                        className="textfield settings-input"
+                        type="text"
+                        name="username"
+                        autoComplete="username"
+                        value={form.username}
+                        onChange={handleChange}
+                        aria-invalid={errors.username ? 'true' : undefined}
+                        aria-describedby={errors.username ? 'settings-username-error' : undefined}
+                      />
+                      {errors.username && (
+                        <p className="settings-error" id="settings-username-error" role="alert">
+                          {errors.username}
+                        </p>
+                      )}
+                    </SettingsRow>
+
+                    <SettingsRow
+                      label="Display name"
+                      description="Shown next to your posts. Optional."
+                      controlId="settings-display-name"
+                    >
+                      <input
+                        id="settings-display-name"
+                        className="textfield settings-input"
+                        type="text"
+                        name="displayName"
+                        maxLength={50}
+                        value={form.displayName}
+                        onChange={handleChange}
+                      />
+                    </SettingsRow>
+
+                    <SettingsRow
+                      label="About you"
+                      description="A short bio for your profile."
+                      controlId="settings-about"
+                    >
+                      <textarea
+                        id="settings-about"
+                        className="textfield settings-textarea"
+                        name="about"
+                        rows={4}
+                        maxLength={300}
+                        placeholder="Tell people a little about yourself"
+                        value={form.about}
+                        onChange={handleChange}
+                      />
+                      <span className="settings-counter">{form.about.length}/300</span>
+                    </SettingsRow>
+                  </section>
+                </>
               )}
 
               {activeTab === 'preferences' && (

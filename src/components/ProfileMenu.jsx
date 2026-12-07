@@ -62,18 +62,14 @@ export default function ProfileMenu() {
 
       {isOpen && (
         <div className="profile-menu__dropdown" role="menu" aria-label="Profile menu">
-          <div className="profile-menu__header">
-            <strong>u/default-user</strong>
-            <span>Your account and communities</span>
-          </div>
-
           <Link
-            className="profile-menu__item"
-            role="menuitem"
+            className="profile-menu__header"
             to="/profile"
+            role="menuitem"
             onClick={() => setIsOpen(false)}
           >
-            My communities
+            <strong>u/default-user</strong>
+            <span>Your account and communities</span>
           </Link>
 
           <Link

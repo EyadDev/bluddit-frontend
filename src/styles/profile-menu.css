@@ -81,8 +81,18 @@
 }
 
 .profile-menu__header {
+  display: block;
   padding: 14px 16px;
   border-bottom: 1px solid #30363d;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.profile-menu__header:hover,
+.profile-menu__header:focus-visible {
+  background-color: #21262d;
+  outline: none;
 }
 
 .profile-menu__header strong {

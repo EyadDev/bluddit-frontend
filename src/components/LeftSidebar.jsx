@@ -9,6 +9,7 @@ const MOCK_JOINED_COMMUNITIES = [
 
 export default function LeftSidebar() {
   const location = useLocation()// gets our current URL 
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/signup'
 
   //read recently visted communities from local storage(where do we store them?)
   const [recentCommunities] = useState(() => {
@@ -22,6 +23,10 @@ export default function LeftSidebar() {
   // Filter out communities the user already joined so to show unjoined ones only
   const joinedIds = new Set(MOCK_JOINED_COMMUNITIES.map((c) => c.id))
   const unjoinedRecent = recentCommunities.filter((c) => !joinedIds.has(c.id))
+
+  if (isAuthPage) {
+    return null
+  }
 
   return (
     <aside className="left-sidebar" aria-label="Primary navigation">
@@ -86,4 +91,4 @@ export default function LeftSidebar() {
       </div>
     </aside>
   )
-} 
+}

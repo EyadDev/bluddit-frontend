@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import PostCard from '../components/PostCard'
 import DropDown from '../components/DropDown'
 import Button from '../components/Button'
+import CommunityAvatar from '../components/CommunityAvatar'
 import banner from '../assets/banner.png'
 import '../styles/community.css'
 import '../styles/main-feed.css'
@@ -58,6 +59,73 @@ const MOCK_FEED_POSTS = [
     title: 'What has everyone been reading lately?',
     positiveVotes: 31,
     negativeVotes: 0,
+  },
+]
+
+const MOCK_RECENT_POSTS = [
+  {
+    id: 'recent-sunset',
+    community: 'b/default',
+    time: '2 hours ago',
+    title: 'The sunset over the valley was incredible tonight',
+    upvotes: 121,
+    comments: 18,
+  },
+  {
+    id: 'recent-small-joys',
+    community: 'b/default',
+    time: '5 hours ago',
+    title: 'What is one small thing that made your day better?',
+    upvotes: 85,
+    comments: 12,
+  },
+  {
+    id: 'recent-algo-notes',
+    community: 'b/computerscience',
+    time: 'Yesterday',
+    title: 'Visualizing Dijkstra vs A* on weighted grids',
+    upvotes: 206,
+    comments: 24,
+  },
+  {
+    id: 'recent-reading-list',
+    community: 'b/default',
+    time: '2 days ago',
+    title: 'What has everyone been reading lately?',
+    upvotes: 31,
+    comments: 9,
+  },
+  {
+    id: 'recent-mobile-debug',
+    community: 'b/computerscience',
+    time: '2 days ago',
+    title: 'How do you debug a layout that only breaks on mobile?',
+    upvotes: 64,
+    comments: 21,
+  },
+  {
+    id: 'recent-website-feature',
+    community: 'b/default',
+    time: '3 days ago',
+    title: 'What is the one small feature that made you love a website?',
+    upvotes: 48,
+    comments: 12,
+  },
+  {
+    id: 'recent-first-react',
+    community: 'b/computerscience',
+    time: '4 days ago',
+    title: 'I finally shipped my first React project — here is what I learned',
+    upvotes: 126,
+    comments: 23,
+  },
+  {
+    id: 'recent-window-view',
+    community: 'b/default',
+    time: '5 days ago',
+    title: 'Show us the view from your window today',
+    upvotes: 92,
+    comments: 16,
   },
 ]
 
@@ -141,6 +209,30 @@ export default function MainFeed() {
           </>
         )}
       </div>
+
+      <aside className="main-feed-rail" aria-label="Recent posts">
+        <section className="rail-card">
+          <header className="rail-card__header">
+            <h2>Recent posts</h2>
+          </header>
+
+          <div className="rail-card__list">
+            {MOCK_RECENT_POSTS.map((post) => (
+              <article className="rail-post" key={post.id}>
+                <div className="rail-post__meta">
+                  <CommunityAvatar />
+                  <span className="rail-post__community">{post.community}</span>
+                  <span className="rail-post__time">· {post.time}</span>
+                </div>
+                <p className="rail-post__title">{post.title}</p>
+                <p className="rail-post__stats">
+                  {post.upvotes} upvotes · {post.comments} comments
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </aside>
     </div>
   )
 }
