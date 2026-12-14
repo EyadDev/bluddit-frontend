@@ -4,7 +4,7 @@ export default function TextField({placeholder}) {
       type="text"
       placeholder={placeholder}
       aria-label={placeholder}
-      className="interactable textfield"
+      className="textfield"
     />
   )
 }

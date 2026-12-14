@@ -4,7 +4,11 @@ import DropDown from '../../components/DropDown'
 import TextField from '../../components/TextField'
 import communityImage from '../../assets/Community.png'
 
+import { useNavigate } from 'react-router'
+
 export default function PostPage(post) {
+  const navigate = useNavigate()
+
   return (
     <main className="page-shell">
       <div className="post-page">
@@ -12,8 +16,9 @@ export default function PostPage(post) {
           <article className="post-page__post">
             <header className="post-page__header">
               <img
-                className="avatar post-page__community-icon"
+                className="avatar interactable post-page__community-icon"
                 src={communityImage}
+                onClick={() => navigate(`/community/1`)}
                 alt="r/default community"
               />
               <div className="post-page__community-details">

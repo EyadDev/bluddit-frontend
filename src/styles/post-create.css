@@ -1,0 +1,76 @@
+.post-create-page {
+  width: min(1000px, 100%);
+  margin: 16px;
+}
+
+
+.post-create-page__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.post-create-page__form {
+  flex: 2.5;
+  min-width: 0;
+  padding: 16px;
+}
+
+.post-create-page__community {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.post-create-page__community .community-avatar {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+
+.post-create-page__community h1 {
+  font-size: 18px;
+}
+
+.post-create-page__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post-create-page__fields .textfield {
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+}
+
+.post-create-page__fields .multirow-textfield {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 180px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  line-height: 1.5;
+  overflow: hidden;
+  resize: vertical;
+}
+
+.post-create-page__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.post-create-page__actions .button {
+  margin: 0;
+}
+
+.post-create-page__sidebar {
+  flex: 1;
+  min-width: 280px;
+}
+
+.post-create-page__sidebar .community-sidebar {
+  margin-top: 0;
+}

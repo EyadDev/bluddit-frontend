@@ -24,7 +24,10 @@ export default function PostActions({ positiveVotes, negativeVotes, replyCount }
           type="button"
           aria-label="Like post"
           aria-pressed={vote === 1}
-          onClick={() => handleVote(1)}
+          onClick={(event) => {
+            event.stopPropagation()
+            handleVote(1)
+          }}
         >
           <img className="post-actions__vote-icon--outline" src={likeUnclicked} alt="" />
           <img className="post-actions__vote-icon--filled" src={likeClicked} alt="" />
@@ -40,7 +43,10 @@ export default function PostActions({ positiveVotes, negativeVotes, replyCount }
           type="button"
           aria-label="Dislike post"
           aria-pressed={vote === -1}
-          onClick={() => handleVote(-1)}
+          onClick={(event) => {
+            event.stopPropagation()
+            handleVote(-1)
+          }}
         >
           <img className="post-actions__vote-icon--outline" src={likeUnclicked} alt="" />
           <img className="post-actions__vote-icon--filled" src={likeClicked} alt="" />

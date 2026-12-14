@@ -1,9 +1,15 @@
 import UserAvatar from './UserAvatar'
 import PostActions from './PostActions'
+import { useNavigate } from 'react-router'
 
 export default function PostCard({ post }) {
+  const navigate = useNavigate()
+
   return (
-    <article className="interactable post-card">
+    <article
+      className="interactable post-card"
+      onClick={() => navigate(`/post/${post.id}`)}
+    >
       <div className="post-card__thumbnail">
         {post.image ? (
           <img src={post.image} alt={post.imageAlt} />
