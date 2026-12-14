@@ -281,6 +281,91 @@
   flex: 0 0 140px;
 }
 
+.post-page__comments {
+  margin-top: 24px;
+  border-top: 1px solid #30363d;
+}
+
+.comment-card {
+  position: relative;
+  padding: 16px 0;
+  border-bottom: 1px solid #30363d;
+}
+
+.comment-card__content {
+  position: relative;
+  z-index: 1;
+}
+
+.comment-card__replies {
+  margin-left: 24px;
+}
+
+.comment-card__replies > .comment-card:last-child {
+  border-bottom: 0;
+}
+
+.thread-line {
+  position: absolute;
+  top: 26px;
+  bottom: 16px;
+  left: 9px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.thread-line__vertical {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background-color: #30363d;
+}
+
+.thread-line__horizontal {
+  position: absolute;
+  top: -1px;
+  left: -24px;
+  width: 24px;
+  height: 2px;
+  background-color: #30363d;
+}
+
+.comment-card__metadata {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.comment-card__author {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comment-card__author .user-avatar {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.comment-card__body {
+  margin: 8px 0 12px;
+  padding-left: 24px;
+  color: #c9d1d9;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.comment-card__content > .post-actions {
+  margin-left: 24px;
+}
+
 .post-page__sidebar {
   flex: 1;
   min-width: 280px;
