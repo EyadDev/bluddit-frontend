@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import PostCard from '../components/PostCard'
 import DropDown from '../components/DropDown'
-import Button from '../components/Button'
 import CommunityAvatar from '../components/CommunityAvatar'
 import banner from '../assets/banner.png'
 import '../styles/community.css'
@@ -60,6 +59,50 @@ const MOCK_FEED_POSTS = [
     positiveVotes: 31,
     negativeVotes: 0,
   },
+  {
+    id: 'mobile-debug',
+    communityId: '2',
+    communityName: 'computerscience',
+    author: 'u/css_gremlin',
+    createdAt: '2026-11-29T08:10:00+02:00',
+    timeSincePosted: '2 days ago',
+    title: 'How do you debug a layout that only breaks on mobile?',
+    positiveVotes: 64,
+    negativeVotes: 2,
+  },
+  {
+    id: 'website-feature',
+    communityId: '1',
+    communityName: 'default',
+    author: 'u/ui_tinkerer',
+    createdAt: '2026-11-28T19:20:00+02:00',
+    timeSincePosted: '3 days ago',
+    title: 'What is the one small feature that made you love a website?',
+    positiveVotes: 48,
+    negativeVotes: 2,
+  },
+  {
+    id: 'first-react',
+    communityId: '2',
+    communityName: 'computerscience',
+    author: 'u/state_machine',
+    createdAt: '2026-11-27T14:05:00+02:00',
+    timeSincePosted: '4 days ago',
+    title: 'I finally shipped my first React project — here is what I learned',
+    positiveVotes: 126,
+    negativeVotes: 4,
+  },
+  {
+    id: 'window-view',
+    communityId: '1',
+    communityName: 'default',
+    author: 'u/morning_coffee',
+    createdAt: '2026-11-26T11:00:00+02:00',
+    timeSincePosted: '5 days ago',
+    title: 'Show us the view from your window today',
+    positiveVotes: 92,
+    negativeVotes: 1,
+  },
 ]
 
 const MOCK_RECENT_POSTS = [
@@ -103,39 +146,15 @@ const MOCK_RECENT_POSTS = [
     upvotes: 64,
     comments: 21,
   },
-  {
-    id: 'recent-website-feature',
-    community: 'b/default',
-    time: '3 days ago',
-    title: 'What is the one small feature that made you love a website?',
-    upvotes: 48,
-    comments: 12,
-  },
-  {
-    id: 'recent-first-react',
-    community: 'b/computerscience',
-    time: '4 days ago',
-    title: 'I finally shipped my first React project — here is what I learned',
-    upvotes: 126,
-    comments: 23,
-  },
-  {
-    id: 'recent-window-view',
-    community: 'b/default',
-    time: '5 days ago',
-    title: 'Show us the view from your window today',
-    upvotes: 92,
-    comments: 16,
-  },
 ]
 
-const POSTS_PER_PAGE = 3
+const POSTS_PER_BATCH = 4
 
 export default function MainFeed() {
   const [sortBy, setSortBy] = useState('New')
-  const [currentPage, setCurrentPage] = useState(1)
+  const [visibleCount, setVisibleCount] = useState(POSTS_PER_BATCH)
+  const loaderRef = useRef(null)
 
-  // Toggle to [] to test the empty-communities view
   const joinedCommunities = MOCK_JOINED_COMMUNITIES
 
   // 1. Keep only posts from communities the user is part of
@@ -153,14 +172,30 @@ export default function MainFeed() {
     return new Date(b.createdAt) - new Date(a.createdAt)
   })
 
-  // 3. Slice into pages
-  const totalPages = Math.max(1, Math.ceil(sortedPosts.length / POSTS_PER_PAGE))
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE
-  const paginatedPosts = sortedPosts.slice(startIndex, startIndex + POSTS_PER_PAGE)
+  // 3. Slice up to current infinite-scroll count
+  const visiblePosts = sortedPosts.slice(0, visibleCount)
+  const hasMore = visibleCount < sortedPosts.length
+
+  useEffect(() => {
+    const sentinel = loaderRef.current
+    if (!sentinel || !hasMore) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + POSTS_PER_BATCH, sortedPosts.length))
+        }
+      },
+      { rootMargin: '200px' },
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, sortedPosts.length])
 
   function handleSortChange(e) {
     setSortBy(e.target.value)
-    setCurrentPage(1)
+    setVisibleCount(POSTS_PER_BATCH)
   }
 
   return (
@@ -186,32 +221,20 @@ export default function MainFeed() {
             </div>
 
             <section className="community-feed" aria-label="Main feed posts">
-              {paginatedPosts.map((post) => (
+              {visiblePosts.map((post) => (
                 <PostCard key={post.id} post={post} />
               ))}
             </section>
 
-            {totalPages > 1 && (
-              <div className="main-feed__pagination">
-                <Button
-                  text="Previous"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                />
-                <span>
-                  Page {currentPage} of {totalPages}
-                </span>
-                <Button
-                  text="Next"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                />
-              </div>
-            )}
+            <div ref={loaderRef} className="main-feed__sentinel" aria-live="polite">
+              {hasMore ? 'Loading more posts...' : "You're all caught up."}
+            </div>
           </>
         )}
       </div>
 
-      <aside className="main-feed-rail" aria-label="Recent posts">
-        <section className="rail-card">
+      <aside className="main-feed-rail" aria-label="Sidebar widgets">
+        <section className="rail-card" aria-label="Recent posts">
           <header className="rail-card__header">
             <h2>Recent posts</h2>
           </header>
@@ -231,6 +254,26 @@ export default function MainFeed() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="rail-card rail-ad" aria-label="Sponsored">
+          <header className="rail-card__header rail-ad__header">
+            <h2>Promoted · DownloadMoreRAM</h2>
+            <a
+              href="https://downloadmoreram.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open ↗
+            </a>
+          </header>
+
+          <iframe
+            src="https://downloadmoreram.com/"
+            title="Download More RAM Advertisement"
+            className="rail-ad__iframe"
+            loading="lazy"
+          />
         </section>
       </aside>
     </div>

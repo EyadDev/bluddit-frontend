@@ -12,6 +12,7 @@ import SignupPage from '../pages/auth/SignupPage'
 import LoginPage from '../pages/auth/LoginPage'
 import Header from '../components/Header'
 import LeftSidebar from '../components/LeftSidebar'
+import SearchPage from '../pages/search/SearchPage'
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
         <Route path="/post/:id/edit" element={<PostEditPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/search" element={<SearchPage />} />
       </Routes>
       </main>
       </div>
