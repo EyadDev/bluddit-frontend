@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from './Button'
+import MultiRowTextField from './MultiRowTextField'
+import TextField from './TextField'
 import communityIcon from '../assets/Community.png'
 
 const communityTypes = [
@@ -136,9 +138,9 @@ export default function CommunityForm({ mode = 'create', initialValues, cancelTo
                     </label>
                     <span className="community-form__counter">{form.name.length}/21</span>
                   </div>
-                  <input
+                  <TextField
                     id="community-name"
-                    className="textfield community-form__input"
+                    className="community-form__input"
                     type="text"
                     name="name"
                     placeholder="communityname"
@@ -168,9 +170,9 @@ export default function CommunityForm({ mode = 'create', initialValues, cancelTo
                       {form.description.length}/500
                     </span>
                   </div>
-                  <textarea
+                  <MultiRowTextField
                     id="community-description"
-                    className="textfield community-form__textarea"
+                    className="community-form__textarea"
                     name="description"
                     rows={5}
                     maxLength={500}

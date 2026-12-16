@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import ProfileMenu from './ProfileMenu'
+import TextField from './TextField'
 import '../styles/header.css'
 
 export default function Header() {
@@ -43,7 +44,7 @@ export default function Header() {
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
-            <input
+            <TextField
               className="site-header__search-input"
               type="text"
               value={query}

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import usePointerGlow from '../../hooks/usePointerGlow'
 import useProfileAssets, { setProfileAsset } from '../../hooks/useProfileAssets'
 import Button from '../../components/Button'
+import MultiRowTextField from '../../components/MultiRowTextField'
+import TextField from '../../components/TextField'
 
 const tabs = [
   { id: 'account', label: 'Account' },
@@ -134,8 +135,6 @@ export default function ProfileSettingsPage() {
   const [imageStatus, setImageStatus] = useState('')
   const [imageError, setImageError] = useState('')
   const { avatar, banner } = useProfileAssets()
-  const { surfaceRef, glowRef, handlePointerMove, handlePointerLeave } = usePointerGlow(16)
-
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target
@@ -215,14 +214,7 @@ export default function ProfileSettingsPage() {
 
   return (
     <main className="page-shell">
-      <div
-        ref={surfaceRef}
-        className="settings-stage"
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
-        <div ref={glowRef} className="settings-stage__glow" aria-hidden="true" />
-
+      <div className="settings-stage">
         <section className="settings-panel" aria-labelledby="settings-heading">
           <header className="settings-panel__header">
             <div>
@@ -269,9 +261,9 @@ export default function ProfileSettingsPage() {
                     description="Used for login and account recovery."
                     controlId="settings-email"
                   >
-                    <input
+                    <TextField
                       id="settings-email"
-                      className="textfield settings-input"
+                      className="settings-input"
                       type="email"
                       name="email"
                       autoComplete="email"
@@ -293,9 +285,9 @@ export default function ProfileSettingsPage() {
                     controlId="settings-password"
                   >
                     <div className="settings-field-stack">
-                      <input
+                      <TextField
                         id="settings-password"
-                        className="textfield settings-input"
+                        className="settings-input"
                         type="password"
                         name="password"
                         placeholder="New password"
@@ -305,8 +297,8 @@ export default function ProfileSettingsPage() {
                         aria-invalid={errors.password ? 'true' : undefined}
                         aria-describedby={errors.password ? 'settings-password-error' : undefined}
                       />
-                      <input
-                        className="textfield settings-input"
+                      <TextField
+                        className="settings-input"
                         type="password"
                         name="confirmPassword"
                         placeholder="Re-enter new password"
@@ -447,9 +439,9 @@ export default function ProfileSettingsPage() {
                       description="Your unique name on Bluddit."
                       controlId="settings-username"
                     >
-                      <input
+                      <TextField
                         id="settings-username"
-                        className="textfield settings-input"
+                        className="settings-input"
                         type="text"
                         name="username"
                         autoComplete="username"
@@ -470,9 +462,9 @@ export default function ProfileSettingsPage() {
                       description="Shown next to your posts. Optional."
                       controlId="settings-display-name"
                     >
-                      <input
+                      <TextField
                         id="settings-display-name"
-                        className="textfield settings-input"
+                        className="settings-input"
                         type="text"
                         name="displayName"
                         maxLength={50}
@@ -486,9 +478,9 @@ export default function ProfileSettingsPage() {
                       description="A short bio for your profile."
                       controlId="settings-about"
                     >
-                      <textarea
+                      <MultiRowTextField
                         id="settings-about"
-                        className="textfield settings-textarea"
+                        className="settings-textarea"
                         name="about"
                         rows={4}
                         maxLength={300}

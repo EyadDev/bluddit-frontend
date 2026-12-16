@@ -1,27 +1,7 @@
 .auth-stage {
-  --pointer-x: 50%;
-  --pointer-y: 50%;
-  --shadow-x: 0px;
-  --shadow-y: 0px;
   position: relative;
-  isolation: isolate;
   width: min(440px, calc(100% - 32px));
   margin: 56px 16px;
-}
-
-.auth-stage__glow {
-  position: absolute;
-  inset: -56px;
-  z-index: -1;
-  border-radius: 40px;
-  background: radial-gradient(
-    340px circle at var(--pointer-x) var(--pointer-y),
-    rgba(0, 186, 255, 0.28),
-    rgba(0, 186, 255, 0.1) 45%,
-    transparent 72%
-  );
-  filter: blur(28px);
-  pointer-events: none;
 }
 
 .auth-card {
@@ -31,10 +11,7 @@
   border: 1px solid #30363d;
   border-radius: var(--border-radius);
   background-color: #161b22;
-  box-shadow:
-    var(--shadow-x) var(--shadow-y) 42px rgba(0, 186, 255, 0.2),
-    0 24px 60px rgba(0, 0, 0, 0.45);
-  transition: box-shadow 0.15s ease-out;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
 .auth-card__header {
@@ -139,12 +116,6 @@
 
 .auth-card__footer a:hover {
   text-decoration: underline;
-}
-
-@media (max-width: 600px) {
-  .auth-stage__glow {
-    inset: -16px;
-  }
 }
 
 @media (max-width: 480px) {

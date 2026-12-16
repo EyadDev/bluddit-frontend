@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import AuthCard from '../../components/AuthCard'
 import Button from '../../components/Button'
+import TextField from '../../components/TextField'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -38,9 +39,9 @@ export default function LoginPage() {
           <label className="auth-form__label" htmlFor="login-username">
             Username
           </label>
-          <input
+          <TextField
             id="login-username"
-            className="textfield auth-form__input"
+            className="auth-form__input"
             type="text"
             name="username"
             placeholder="u/username"
@@ -54,9 +55,9 @@ export default function LoginPage() {
           <label className="auth-form__label" htmlFor="login-password">
             Password
           </label>
-          <input
+          <TextField
             id="login-password"
-            className="textfield auth-form__input"
+            className="auth-form__input"
             type="password"
             name="password"
             placeholder="Enter your password"

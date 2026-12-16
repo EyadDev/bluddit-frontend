@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import AuthCard from '../../components/AuthCard'
 import Button from '../../components/Button'
+import TextField from '../../components/TextField'
 
 const emptyForm = {
   username: '',
@@ -84,9 +85,9 @@ export default function SignupPage() {
           <label className="auth-form__label" htmlFor="signup-username">
             Username
           </label>
-          <input
+          <TextField
             id="signup-username"
-            className="textfield auth-form__input"
+            className="auth-form__input"
             type="text"
             name="username"
             placeholder="u/username"
@@ -107,9 +108,9 @@ export default function SignupPage() {
           <label className="auth-form__label" htmlFor="signup-email">
             Email
           </label>
-          <input
+          <TextField
             id="signup-email"
-            className="textfield auth-form__input"
+            className="auth-form__input"
             type="email"
             name="email"
             placeholder="you@example.com"
@@ -130,9 +131,9 @@ export default function SignupPage() {
           <label className="auth-form__label" htmlFor="signup-password">
             Password
           </label>
-          <input
+          <TextField
             id="signup-password"
-            className="textfield auth-form__input"
+            className="auth-form__input"
             type="password"
             name="password"
             placeholder="At least 8 characters"
@@ -153,9 +154,9 @@ export default function SignupPage() {
           <label className="auth-form__label" htmlFor="signup-confirm-password">
             Re-enter password
           </label>
-          <input
+          <TextField
             id="signup-confirm-password"
-            className="textfield auth-form__input"
+            className="auth-form__input"
             type="password"
             name="confirmPassword"
             placeholder="Re-enter your password"

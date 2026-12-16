@@ -1,10 +1,11 @@
-export default function TextField({placeholder}) {
+export default function TextField({ placeholder, className = '', type = 'text', ...props }) {
   return (
     <input
-      type="text"
+      type={type}
       placeholder={placeholder}
       aria-label={placeholder}
-      className="textfield"
+      className={`textfield${className ? ` ${className}` : ''}`}
+      {...props}
     />
   )
 }

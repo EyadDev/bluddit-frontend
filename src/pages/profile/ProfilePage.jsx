@@ -9,14 +9,12 @@ const PROFILE = {
   displayName: '---',
   followers: '---',
   bludditAge: '---',
-  activeIn: '---',
 }
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'posts', label: 'Posts' },
   { id: 'comments', label: 'Comments' },
-  { id: 'saved', label: 'Saved' },
   { id: 'upvoted', label: 'Upvoted' },
   { id: 'downvoted', label: 'Downvoted' },
 ]
@@ -25,7 +23,6 @@ const EMPTY_MESSAGES = {
   overview: 'No activity yet.',
   posts: "You haven't posted anything yet.",
   comments: "You haven't commented yet.",
-  saved: "You haven't saved anything yet.",
   upvoted: "You haven't upvoted anything yet.",
   downvoted: "You haven't downvoted anything yet.",
 }
@@ -225,36 +222,7 @@ export default function ProfilePage() {
                   </span>
                   <span className="profile-stat__label">Bluddit age</span>
                 </div>
-                <div className="profile-stat">
-                  <span className="profile-stat__value profile-stat__value--text">
-                    {PROFILE.activeIn}
-                  </span>
-                  <span className="profile-stat__label">Active in</span>
-                </div>
               </div>
-
-              <section className="profile-card__section">
-                <h2>Achievements</h2>
-                <p className="profile-achievements__text">---</p>
-              </section>
-
-              <section className="profile-card__section">
-                <h2>Settings</h2>
-                <div className="profile-settings-row">
-                  <div>
-                    <strong className="profile-settings-row__title">Profile</strong>
-                    <span className="profile-settings-row__subtitle">
-                      Customize your profile
-                    </span>
-                  </div>
-                  <Link
-                    className="interactable button profile-settings-row__button"
-                    to={settingsPath}
-                  >
-                    Update
-                  </Link>
-                </div>
-              </section>
             </section>
           </aside>
         </div>

@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import UserAvatar from './UserAvatar'
-import usePointerGlow from '../hooks/usePointerGlow'
 import '../styles/profile-menu.css'
 
 export default function ProfileMenu() {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef(null)
   const navigate = useNavigate()
-  const { surfaceRef, glowRef, handlePointerMove, handlePointerLeave } = usePointerGlow(4)
 
   useEffect(() => {
     if (!isOpen) return
@@ -41,13 +39,7 @@ export default function ProfileMenu() {
 
   return (
     <div ref={menuRef} className="profile-menu">
-      <div
-        ref={surfaceRef}
-        className="profile-menu__avatar-stage"
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
-        <span ref={glowRef} className="profile-menu__glow" aria-hidden="true" />
+      <div className="profile-menu__avatar-stage">
         <button
           className="profile-menu__trigger"
           type="button"
