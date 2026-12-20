@@ -11,14 +11,14 @@ const tabs = [
 ]
 
 const initialForm = {
-  email: 'user@example.com',
-  username: 'u/default-user',
-  displayName: 'Default User',
+  email: '',
+  username: '',
+  displayName: '',
   about: '',
   password: '',
   confirmPassword: '',
-  autoplay: true,
-  emailUpdates: true,
+  autoplay: false,
+  emailUpdates: false,
 }
 
 const IMAGE_LIMITS = {

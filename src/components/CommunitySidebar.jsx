@@ -7,6 +7,8 @@ export default function CommunitySidebar({
   rules,
   ownerName,
 }) {
+  const displayedRules = rules?.length ? rules : ['---']
+
   return (
     <aside className="community-sidebar" aria-label={`${name} information`}>
       <section className="community-sidebar__section">
@@ -20,7 +22,7 @@ export default function CommunitySidebar({
       <section className="community-sidebar__section">
         <h2>Community rules</h2>
         <ol className="community-sidebar__rules">
-          {rules.map((rule, index) => (
+          {displayedRules.map((rule, index) => (
             <li key={rule}>
               <span>{index + 1}.</span> {rule}
             </li>

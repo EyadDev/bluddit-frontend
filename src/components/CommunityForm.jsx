@@ -274,12 +274,12 @@ export default function CommunityForm({ mode = 'create', initialValues, cancelTo
                 <div className="community-preview__banner" aria-hidden="true" />
                 <img className="community-preview__icon" src={communityIcon} alt="" />
                 <div className="community-preview__body">
-                  <h2>b/{form.name.trim() || 'communityname'}</h2>
+                  <h2>b/{form.name.trim() || '---'}</h2>
                   <p className="community-preview__meta">
-                    1 member &middot; {selectedType}
+                    --- members &middot; {selectedType}
                   </p>
                   <p className="community-preview__description">
-                    {form.description.trim() || 'Your community description will appear here.'}
+                    {form.description.trim() || '---'}
                   </p>
                 </div>
               </div>

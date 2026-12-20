@@ -7,13 +7,7 @@ export default function CommunityEditPage() {
   return (
     <CommunityForm
       mode="edit"
-      cancelTo={`/community/${encodeURIComponent(id || 'default')}`}
-      initialValues={{
-        name: id || 'default',
-        description: 'Default community description.',
-        type: 'public',
-        topic: 'Technology',
-      }}
+      cancelTo={id ? `/community/${encodeURIComponent(id)}` : '/'}
     />
   )
 }

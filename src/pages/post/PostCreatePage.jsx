@@ -18,7 +18,7 @@ export default function PostCreatePage() {
           <section className="post-create-page__form" aria-label="Create post">
             <div className="post-create-page__community">
               <CommunityAvatar />
-              <h1>r/default</h1>
+              <h1>---</h1>
             </div>
 
             <div className="post-create-page__fields">
@@ -55,15 +55,11 @@ export default function PostCreatePage() {
 
           <aside className="post-create-page__sidebar">
             <CommunitySidebar
-              name="r/default"
-              description="Default community description."
-              memberCount="0"
-              rules={[
-                'Be respectful.',
-                'Keep posts relevant.',
-                'No spam.',
-              ]}
-              ownerName="u/community-founder"
+              name="---"
+              description="---"
+              memberCount="---"
+              rules={[]}
+              ownerName="---"
             />
           </aside>
         </div>

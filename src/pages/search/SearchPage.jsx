@@ -3,84 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import PostCard from '../../components/PostCard'
 import CommunityAvatar from '../../components/CommunityAvatar'
 import DropDown from '../../components/DropDown'
-import banner from '../../assets/banner.png'
 import '../../styles/community.css'
 import '../../styles/search.css'
-const MOCK_COMMUNITIES = [
-  {
-    id: '1',
-    name: 'default',
-    description: 'General discussions, announcements, and everyday posts across Bluddit.',
-    members: 1420,
-  },
-  {
-    id: '2',
-    name: 'computerscience',
-    description: 'Algorithms, systems, AI, and software engineering.',
-    members: 980,
-  },
-  {
-    id: '3',
-    name: 'cybersecurity',
-    description: 'Network defense, CTFs, packet analysis, and security engineering.',
-    members: 640,
-  },
-  {
-    id: '4',
-    name: 'egypttech',
-    description: 'Developers, students, and startups across Egypt.',
-    members: 510,
-  },
-]
-
-const MOCK_POSTS = [
-  {
-    id: 'algo-notes',
-    communityId: '2',
-    communityName: 'computerscience',
-    author: 'u/graph_explorer',
-    createdAt: '2026-11-30T14:15:00+02:00',
-    timeSincePosted: '2 days ago',
-    title: 'Visualizing Dijkstra vs A* on weighted grids',
-    positiveVotes: 210,
-    negativeVotes: 4,
-  },
-  {
-    id: 'sunset',
-    communityId: '1',
-    communityName: 'default',
-    author: 'u/skywatcher',
-    createdAt: '2026-12-01T16:15:00+02:00',
-    timeSincePosted: '1 day ago',
-    title: 'The sunset over the valley was incredible tonight',
-    image: banner,
-    imageAlt: 'Community banner landscape',
-    positiveVotes: 124,
-    negativeVotes: 3,
-  },
-  {
-    id: 'wireshark-tips',
-    communityId: '3',
-    communityName: 'cybersecurity',
-    author: 'u/packet_hound',
-    createdAt: '2026-12-02T09:00:00+02:00',
-    timeSincePosted: '3 hours ago',
-    title: 'Essential Wireshark display filters for spotting ARP spoofing fast',
-    positiveVotes: 95,
-    negativeVotes: 2,
-  },
-  {
-    id: 'small-joys',
-    communityId: '1',
-    communityName: 'default',
-    author: 'u/curious-crow',
-    createdAt: '2026-12-01T13:15:00+02:00',
-    timeSincePosted: '1 day ago',
-    title: 'What is one small thing that made your day better?',
-    positiveVotes: 86,
-    negativeVotes: 1,
-  },
-]
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -108,25 +32,8 @@ export default function SearchPage() {
 
   const normalized = query.trim().toLowerCase()
 
-  const matchingCommunities = MOCK_COMMUNITIES.filter(
-    (c) =>
-      !normalized ||
-      c.name.toLowerCase().includes(normalized) ||
-      c.description.toLowerCase().includes(normalized),
-  )
-
-  const matchingPosts = MOCK_POSTS.filter(
-    (p) =>
-      !normalized ||
-      p.title.toLowerCase().includes(normalized) ||
-      p.author.toLowerCase().includes(normalized) ||
-      p.communityName.toLowerCase().includes(normalized),
-  ).sort((a, b) => {
-    if (sortBy === 'New') {
-      return new Date(b.createdAt) - new Date(a.createdAt)
-    }
-    return b.positiveVotes - b.negativeVotes - (a.positiveVotes - a.negativeVotes)
-  })
+  const matchingCommunities = []
+  const matchingPosts = []
 
   return (
     <div className="page-shell search-page">

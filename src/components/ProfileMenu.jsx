@@ -68,7 +68,7 @@ export default function ProfileMenu() {
             role="menuitem"
             onClick={() => setIsOpen(false)}
           >
-            <strong>u/default-user</strong>
+            <strong>---</strong>
             <span>Your account and communities</span>
           </Link>
 

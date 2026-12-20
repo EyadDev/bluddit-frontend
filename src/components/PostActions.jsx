@@ -14,6 +14,8 @@ export default function PostActions({
   const [vote, setVote] = useState(0)
   const totalVotes = positiveVotes + (vote === 1 ? 1 : 0)
     - negativeVotes - (vote === -1 ? 1 : 0)
+  const votesAvailable = Number.isFinite(positiveVotes) && Number.isFinite(negativeVotes)
+  const replyCountAvailable = Number.isFinite(replyCount)
 
   function handleVote(nextVote) {
     setVote((currentVote) => currentVote === nextVote ? 0 : nextVote)
@@ -41,9 +43,9 @@ export default function PostActions({
         </button>
         <span
           className="post-actions__vote-count"
-          aria-label={`${totalVotes} total votes`}
+          aria-label={votesAvailable ? `${totalVotes} total votes` : 'Vote total unavailable'}
         >
-          {totalVotes}
+          {votesAvailable ? totalVotes : '---'}
         </span>
         <button
           className={`interactable post-actions__vote-button post-actions__vote-button--dislike${vote === -1 ? ' is-active' : ''}`}
@@ -62,10 +64,10 @@ export default function PostActions({
       <button
         className="interactable post-actions__replies"
         type="button"
-        aria-label={`${replyCount} replies`}
+        aria-label={replyCountAvailable ? `${replyCount} replies` : 'Reply count unavailable'}
       >
         <img src={commentIcon} alt="" />
-        <span>{replyCount}</span>
+        <span>{replyCountAvailable ? replyCount : '---'}</span>
       </button>
       {itemType && (
         <ContentActionButtons itemType={itemType} showClanker={showClanker} />
