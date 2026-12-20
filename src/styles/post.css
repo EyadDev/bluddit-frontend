@@ -87,6 +87,46 @@
   margin-top: auto;
 }
 
+.content-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.content-action-buttons__button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 0;
+  border-radius: var(--border-radius);
+  background-color: #21262d;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.content-action-buttons__button.interactable {
+  margin: 0;
+}
+
+.content-action-buttons__button.interactable:hover {
+  background-color: #2d3644;
+}
+
+.content-action-buttons__button:focus-visible {
+  outline: 2px solid #00BAFF;
+  outline-offset: 2px;
+}
+
+.content-action-buttons__button img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
 .post-actions {
   display: flex;
   align-items: center;

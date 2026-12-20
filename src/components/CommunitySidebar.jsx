@@ -31,7 +31,7 @@ export default function CommunitySidebar({
       <section className="community-sidebar__section community-sidebar__owner">
         <h2>Community owner</h2>
         <div className="community-sidebar__owner-profile">
-          <UserAvatar alt={`${ownerName} profile`} />
+          <UserAvatar alt={`${ownerName} profile`} profileId={ownerName} />
           <span>{ownerName}</span>
         </div>
       </section>

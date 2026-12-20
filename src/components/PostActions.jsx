@@ -2,8 +2,15 @@ import { useState } from 'react'
 import likeUnclicked from '../assets/like_unclicked.png'
 import likeClicked from '../assets/like_clicked.png'
 import commentIcon from '../assets/comment.png'
+import ContentActionButtons from './ContentActionButtons'
 
-export default function PostActions({ positiveVotes, negativeVotes, replyCount }) {
+export default function PostActions({
+  positiveVotes,
+  negativeVotes,
+  replyCount,
+  itemType,
+  showClanker = false,
+}) {
   const [vote, setVote] = useState(0)
   const totalVotes = positiveVotes + (vote === 1 ? 1 : 0)
     - negativeVotes - (vote === -1 ? 1 : 0)
@@ -60,6 +67,9 @@ export default function PostActions({ positiveVotes, negativeVotes, replyCount }
         <img src={commentIcon} alt="" />
         <span>{replyCount}</span>
       </button>
+      {itemType && (
+        <ContentActionButtons itemType={itemType} showClanker={showClanker} />
+      )}
     </div>
   )
 }

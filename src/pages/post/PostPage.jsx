@@ -88,7 +88,13 @@ export default function PostPage(post) {
               {post.Content}
             </div>
 
-            <PostActions positiveVotes={post.Upvotes} negativeVotes={post.Downvotes} replyCount={0} />
+            <PostActions
+              positiveVotes={post.Upvotes}
+              negativeVotes={post.Downvotes}
+              replyCount={0}
+              itemType="post"
+              showClanker
+            />
             <div className="post-page__controls">
               <DropDown
                 options={['Best', 'New', 'Old']}

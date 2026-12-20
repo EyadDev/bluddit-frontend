@@ -60,6 +60,12 @@ export default function Header() {
               </span>
               Create
             </Link>
+            <Link className="site-header__auth-link" to="/login">
+              Login
+            </Link>
+            <Link className="site-header__auth-link site-header__auth-link--signup" to="/signup">
+              Sign up
+            </Link>
             <ProfileMenu />
           </div>
         </>

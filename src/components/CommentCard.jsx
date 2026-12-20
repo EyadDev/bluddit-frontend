@@ -20,7 +20,7 @@ export default function CommentCard({ comment, replyDepth = 0 }) {
       <div className="comment-card__content">
         <div className="comment-card__metadata">
           <div className="comment-card__author">
-            <UserAvatar alt={`${comment.author} profile`} />
+            <UserAvatar alt={`${comment.author} profile`} profileId={comment.author} />
             <span>{comment.author}</span>
           </div>
           <time dateTime={comment.createdAt}>{comment.timeSincePosted}</time>
@@ -32,6 +32,7 @@ export default function CommentCard({ comment, replyDepth = 0 }) {
           positiveVotes={comment.positiveVotes}
           negativeVotes={comment.negativeVotes}
           replyCount={comment.replyCount}
+          itemType="comment"
         />
       </div>
 

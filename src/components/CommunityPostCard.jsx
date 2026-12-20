@@ -33,7 +33,7 @@ export default function CommunityPostCard({ post }) {
       <div className="community-post-card__content">
         <div className="community-post-card__metadata">
           <div className="community-post-card__author">
-            <UserAvatar alt={`${post.author} profile`} />
+            <UserAvatar alt={`${post.author} profile`} profileId={post.author} />
             <span>{post.author}</span>
           </div>
           <time dateTime={post.createdAt}>{post.timeSincePosted}</time>

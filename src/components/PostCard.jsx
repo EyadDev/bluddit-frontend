@@ -28,7 +28,7 @@ export default function PostCard({ post }) {
       <div className="post-card__content">
         <div className="post-card__metadata">
           <div className="post-card__author">
-            <UserAvatar alt={`${post.author} profile`} />
+            <UserAvatar alt={`${post.author} profile`} profileId={post.author} />
             <span>{post.author}</span>
           </div>
           <time dateTime={post.createdAt}>{post.timeSincePosted}</time>
@@ -41,6 +41,8 @@ export default function PostCard({ post }) {
             positiveVotes={post.positiveVotes}
             negativeVotes={post.negativeVotes}
             replyCount={post.replyCount}
+            itemType="post"
+            showClanker
           />
         </div>
       </div>

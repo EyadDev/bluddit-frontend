@@ -1,0 +1,43 @@
+import editIcon from '../assets/edit.png'
+import deleteIcon from '../assets/delete.png'
+import clankerIcon from '../assets/clanker.png'
+
+export default function ContentActionButtons({ itemType, showClanker = false }) {
+  function stopCardNavigation(event) {
+    event.stopPropagation()
+  }
+
+  return (
+    <div className="content-action-buttons" role="group" aria-label={`${itemType} actions`}>
+      <button
+        className="interactable content-action-buttons__button"
+        type="button"
+        aria-label={`Edit ${itemType}`}
+        title={`Edit ${itemType}`}
+        onClick={stopCardNavigation}
+      >
+        <img src={editIcon} alt="" />
+      </button>
+      <button
+        className="interactable content-action-buttons__button"
+        type="button"
+        aria-label={`Delete ${itemType}`}
+        title={`Delete ${itemType}`}
+        onClick={stopCardNavigation}
+      >
+        <img src={deleteIcon} alt="" />
+      </button>
+      {showClanker && (
+        <button
+          className="interactable content-action-buttons__button"
+          type="button"
+          aria-label="Ask Clanker"
+          title="Ask Clanker"
+          onClick={stopCardNavigation}
+        >
+          <img src={clankerIcon} alt="" />
+        </button>
+      )}
+    </div>
+  )
+}
