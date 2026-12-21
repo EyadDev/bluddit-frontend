@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import CommunityAvatar from './CommunityAvatar'
+import UserAvatar from './UserAvatar'
 import PostActions from './PostActions'
 import { Link, useNavigate } from 'react-router'
 import { GetPostComments } from '../api/PostAPI'
@@ -16,7 +16,7 @@ export default function PostCard({ post, onPostDeleted, showBody = false }) {
   const [userVote, setUserVote] = useState(0)
   const [userVoteId, setUserVoteId] = useState(null)
   const [voteLoading, setVoteLoading] = useState(() => Boolean(GetCurrentUserId()))
-  const [communityData, setCommunityData] = useState(null)
+  const [communityOwnerId, setCommunityOwnerId] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
@@ -55,14 +55,14 @@ export default function PostCard({ post, onPostDeleted, showBody = false }) {
   useEffect(() => {
     let ignore = false
 
-    async function loadCommunity() {
+    async function loadCommunityOwner() {
       const community = post.communityId
         ? await GetCommunityData(post.communityId)
         : null
-      if (!ignore) setCommunityData(community)
+      if (!ignore) setCommunityOwnerId(community?.ownerId ?? null)
     }
 
-    loadCommunity()
+    loadCommunityOwner()
 
     return () => {
       ignore = true
@@ -103,44 +103,43 @@ export default function PostCard({ post, onPostDeleted, showBody = false }) {
 
   const liveAuthor = useUserRecord(post.authorId)
   const authorName = liveAuthor?.username ?? (typeof post.author === 'string'
-    ? post.author
-    : post.author?.username ?? authorData?.username ?? 'Unknown user')
-  const authorId = post.authorId ?? post.author?.id ?? authorData?.id
-  const currentUserId = GetCurrentUserId()
-  const isPostAuthor = Boolean(
-    currentUserId && post.authorId && String(currentUserId) === String(post.authorId),
-  )
-  const communityOwnerId = communityData?.ownerId ?? null
-  const isCommunityOwner = Boolean(
-    currentUserId && communityOwnerId && String(currentUserId) === String(communityOwnerId),
-  )
-  const image = post.imageUrl || post.image
-  const canEditPost = isPostAuthor && !image
-  const imageAlt = post.imageAlt ?? post.title ?? 'Post image'
-  const createdAt = post.creationDate ?? post.createdAt
-  const displayDate = post.timeSincePosted ?? (
-    createdAt ? new Date(createdAt).toLocaleDateString() : ''
+      ? post.author
+      : post.author?.username ?? authorData?.username ?? 'Unknown user')
+    const authorId = post.authorId ?? post.author?.id ?? authorData?.id
+    const currentUserId = GetCurrentUserId()
+    const isPostAuthor = Boolean(
+      currentUserId && post.authorId && String(currentUserId) === String(post.authorId),
+    )
+    const isCommunityOwner = Boolean(
+      currentUserId && communityOwnerId && String(currentUserId) === String(communityOwnerId),
+    )
+    const image = post.imageUrl || post.image
+    const canEditPost = isPostAuthor && !image
+    const imageAlt = post.imageAlt ?? post.title ?? 'Post image'
+    const createdAt = post.creationDate ?? post.createdAt
+    const displayDate = post.timeSincePosted ?? (
+      createdAt ? new Date(createdAt).toLocaleDateString() : ''
   )
 
-  async function handleDeletePost() {
-    if (isDeleting) return
+    async function handleDeletePost() {
+      if (isDeleting) return
 
-    setDeleteError('')
-    setIsDeleting(true)
-    try {
-      const deletedPost = await DeletePost(post.id)
-      if (!deletedPost) {
-        setDeleteError('Could not delete this post. Please try again.')
-        return
+      setDeleteError('')
+      setIsDeleting(true)
+      try {
+        const deletedPost = await DeletePost(post.id)
+        if (!deletedPost) {
+          setDeleteError('Could not delete this post. Please try again.')
+          return
+        }
+
+        onPostDeleted?.(post.id)
+      } catch (error) {
+        setDeleteError(error instanceof Error ? error.message : 'Could not delete this post.')
+      } finally {
+        setIsDeleting(false)
       }
-
-      onPostDeleted?.(post.id)
-    } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : 'Could not delete this post.')
-    } finally {
-      setIsDeleting(false)
     }
-  }
 
   return (
     <article
@@ -165,7 +164,7 @@ export default function PostCard({ post, onPostDeleted, showBody = false }) {
       <div className="post-card__content">
         <div className="post-card__metadata">
           <div className="post-card__author">
-            <CommunityAvatar src={communityData?.profileImageUrl ?? communityData?.profileImage} />
+            <UserAvatar alt={`${authorName} profile`} src={authorData?.profileImage ?? authorData?.profileImageUrl ?? post.author?.profileImage} profileId={authorId} />
             {authorId ? (
               <Link
                 to={`/profile/${encodeURIComponent(authorId)}`}
