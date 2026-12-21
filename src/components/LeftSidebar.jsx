@@ -3,6 +3,29 @@ import { Link, useLocation } from 'react-router'
 import { GetCommunities } from '../api/CommunityAPI'
 import '../styles/left-sidebar.css'
 
+function getLoggedInUserId() {
+  try {
+    const token = sessionStorage.getItem('authToken')
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(
+      atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '='))
+    )
+    const key = Object.keys(payload).find((name) => /nameidentifier|nameid/i.test(name))
+    return key ? payload[key] : ''
+  } catch {
+    return ''
+  }
+}
+
+function getJoinedCommunityIds() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('joinedCommunities') || '[]')
+    return Array.isArray(saved) ? saved.map(String) : []
+  } catch {
+    return []
+  }
+}
+
 export default function LeftSidebar() {
   const location = useLocation()
   const isAuthPage = location.pathname === '/login' || location.pathname === '/signup'
@@ -10,6 +33,7 @@ export default function LeftSidebar() {
   const [recentCommunities, setRecentCommunities] = useState([])
   const [communities, setCommunities] = useState([])
 
+  // RECENT: all recently visited communities (joined or not)
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('recentCommunities') || '[]')
@@ -19,17 +43,30 @@ export default function LeftSidebar() {
     }
   }, [location.pathname])
 
+  // COMMUNITIES: only communities the user is part of
   useEffect(() => {
     let ignore = false
 
     async function loadCommunities() {
+      const userId = getLoggedInUserId()
+      const joinedIds = getJoinedCommunityIds()
+
       const data = await GetCommunities()
       if (ignore || !data) return
 
       const list = Array.isArray(data)
         ? data
         : (data.result ?? data.communities ?? [])
-      setCommunities(list)
+
+      const memberCommunities = list.filter((community) => {
+        if (community.isMember || community.joined) return true
+        if (userId && Array.isArray(community.members)) {
+          return community.members.some((m) => String(m?.id ?? m) === String(userId))
+        }
+        return joinedIds.includes(String(community.id))
+      })
+
+      setCommunities(memberCommunities)
     }
 
     loadCommunities()
@@ -37,7 +74,7 @@ export default function LeftSidebar() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [location.pathname])
 
   if (isAuthPage) {
     return null
