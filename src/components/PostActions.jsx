@@ -12,7 +12,6 @@ export default function PostActions({
   replyCount,
   itemType,
   entityId,
-  postId,
   canEdit = false,
   canDelete = false,
   onEdit,
@@ -57,11 +56,11 @@ export default function PostActions({
           await DeleteVote(voteId)
           setVoteId(null)
         } else {
-          await UpdateVote(voteId, voteId, updatedVote)
+          await UpdateVote(voteId, updatedVote)
         }
       } else if (updatedVote !== 0) {
-        const targetPostId = itemType === 'comment' ? postId : entityId
-        if (!targetPostId || !entityId) throw new Error('Cannot vote on an item without an ID.')
+        const targetPostId = itemType === 'comment' ? null : entityId
+        if (!entityId) throw new Error('Cannot vote on an item without an ID.')
 
         const createdVoteId = await CreateVote(
           targetPostId,
