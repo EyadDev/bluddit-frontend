@@ -125,10 +125,15 @@ export async function SetCommunityMembership(communityId, joined, userId, curren
     if (currentUser.biography) {
         formData.append("biography", currentUser.biography);
     }
-    updatedMemberships.forEach((m, i) => {
-        formData.append(`communityMemberships[${i}].communityId`, m.communityId);
-        formData.append(`communityMemberships[${i}].role`, String(m.role ?? 0));
-    });
+
+    if (updatedMemberships.length === 0) {
+        formData.append("clearCommunityMemberships", "true");
+    } else {
+        updatedMemberships.forEach((m, i) => {
+            formData.append(`communityMemberships[${i}].communityId`, m.communityId);
+            formData.append(`communityMemberships[${i}].role`, String(m.role ?? 0));
+        });
+    }
 
     const response = await fetch(`${API_URL}/users/${encodeURIComponent(userId)}`, {
         method: "PUT",
