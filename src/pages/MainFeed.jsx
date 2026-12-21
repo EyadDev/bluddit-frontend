@@ -19,14 +19,6 @@ const ADS = [
     url: 'https://spinningrat.online/',
   },
   {
-    name: 'Pointer Pointer',
-    url: 'https://pointerpointer.com/',
-  },
-  {
-    name: 'Hacker Typer',
-    url: 'https://hackertyper.net/',
-  },
-  {
     name: 'Endless Horse',
     url: 'https://endless.horse/',
   },
@@ -43,20 +35,12 @@ const ADS = [
     url: 'https://eelslap.com/',
   },
   {
-    name: 'Find the Invisible Cow',
-    url: 'https://findtheinvisiblecow.com/',
-  },
-  {
     name: 'Rotating Sandwiches',
     url: 'https://rotatingsandwiches.com/',
   },
   {
-    name: 'Smash the Walls',
-    url: 'https://smashthewalls.com/',
-  },
-  {
-    name: 'Crouton',
-    url: 'https://crouton.net/',
+    name: 'Bluddit',
+    url: '/?embed=1',
   },
 ]
 
