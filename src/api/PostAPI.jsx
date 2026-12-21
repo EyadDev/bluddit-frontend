@@ -83,7 +83,7 @@ export async function GetPostSummary(id){
 
         if (!response.ok) throw new Error(data.message || `Failed to summarize post: ${response.status}`);
         if (!data.summary) throw new Error("The server returned no summary.");
-        return data.summary;
+        return { text: data.summary, source: data.source };
 }
 
 export async function GetPostComments(id, sortBy, order){

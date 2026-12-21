@@ -84,7 +84,8 @@ export default function PostActions({
     }
     setIsSummarizing(true)
     try {
-      setSummary(await GetPostSummary(entityId))
+      const result = await GetPostSummary(entityId)
+      setSummary(result.source === 'local' ? `Local summary: ${result.text}` : result.text)
     } catch (error) {
       setSummaryError(error instanceof Error ? error.message : 'Could not summarize this post.')
     } finally {

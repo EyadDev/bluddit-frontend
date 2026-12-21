@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { GetUserData, GetUserPosts, GetUserVotes, GetUsers } from '../../api/UserAPI'
+import { GetPostData } from '../../api/PostAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
 import Button from '../../components/Button'
 import PostCard from '../../components/PostCard'
@@ -42,6 +43,8 @@ export default function ProfilePage() {
   const [posts, setPosts] = useState([])
   const [visiblePosts, setVisiblePosts] = useState(25)
   const [votes, setVotes] = useState([])
+  const [votedPosts, setVotedPosts] = useState({})
+  const [loadingVotedPosts, setLoadingVotedPosts] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -134,6 +137,29 @@ export default function ProfilePage() {
     }
   }, [routeParam, myUserId])
 
+  useEffect(() => {
+    if (activeTab !== 'upvoted' && activeTab !== 'downvoted') return
+    let ignore = false
+    async function loadVotedPosts() {
+      setLoadingVotedPosts(true)
+      const value = activeTab === 'upvoted' ? 1 : -1
+      const ids = [...new Set(votes.filter((vote) => vote?.value === value && vote.postId)
+        .map((vote) => String(vote.postId)))]
+      const loaded = {}
+      for (let i = 0; i < ids.length; i += 10) {
+        const batch = await Promise.all(ids.slice(i, i + 10).map(GetPostData))
+        if (ignore) return
+        batch.forEach((post) => { if (post?.id) loaded[String(post.id)] = post })
+      }
+      if (!ignore) {
+        setVotedPosts(loaded)
+        setLoadingVotedPosts(false)
+      }
+    }
+    loadVotedPosts()
+    return () => { ignore = true }
+  }, [activeTab, votes])
+
   const displayName = user?.username || '---'
   const handle = user?.username ? `u/${user.username}` : '---'
   const biography = user?.biography || ''
@@ -188,26 +214,13 @@ export default function ProfilePage() {
       </>
     }
 
-    if (activeTab === 'upvoted') {
-      if (upvotedVotes.length === 0) {
-        return <p className="profile-activity__empty">{EMPTY_MESSAGES.upvoted}</p>
-      }
-      return upvotedVotes.map((vote) => (
-        <Link key={vote.id ?? vote.postId} to={`/post/${vote.postId}`} className="profile-activity__item">
-          Upvoted post #{vote.postId}
-        </Link>
-      ))
-    }
-
-    if (activeTab === 'downvoted') {
-      if (downvotedVotes.length === 0) {
-        return <p className="profile-activity__empty">{EMPTY_MESSAGES.downvoted}</p>
-      }
-      return downvotedVotes.map((vote) => (
-        <Link key={vote.id ?? vote.postId} to={`/post/${vote.postId}`} className="profile-activity__item">
-          Downvoted post #{vote.postId}
-        </Link>
-      ))
+    if (activeTab === 'upvoted' || activeTab === 'downvoted') {
+      if (loadingVotedPosts) return <p className="profile-activity__empty">Loading posts...</p>
+      const selected = activeTab === 'upvoted' ? upvotedVotes : downvotedVotes
+      const ids = [...new Set(selected.filter((vote) => vote.postId).map((vote) => String(vote.postId)))]
+      const available = ids.map((id) => votedPosts[id]).filter(Boolean)
+      if (!available.length) return <p className="profile-activity__empty">No available posts to show.</p>
+      return available.slice(0, visiblePosts).map((post) => <PostCard key={post.id} post={post} />)
     }
 
     return <p className="profile-activity__empty">{EMPTY_MESSAGES[activeTab]}</p>

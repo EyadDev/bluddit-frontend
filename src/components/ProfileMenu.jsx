@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import UserAvatar from './UserAvatar'
+import { GetCurrentUserId } from '../api/AuthAPI'
+import { GetUserData } from '../api/UserAPI'
 import '../styles/profile-menu.css'
 
 export default function ProfileMenu() {
   const [isOpen, setIsOpen] = useState(false)
+  const [user, setUser] = useState(null)
   const menuRef = useRef(null)
   const navigate = useNavigate()
+  const userId = GetCurrentUserId()
+
+  useEffect(() => {
+    if (!isOpen || !userId) return
+    let ignore = false
+    GetUserData(userId).then((data) => { if (!ignore) setUser(data) })
+    return () => { ignore = true }
+  }, [isOpen, userId])
 
   useEffect(() => {
     if (!isOpen) return
@@ -50,7 +61,7 @@ export default function ProfileMenu() {
           aria-label="Open profile menu"
           onClick={() => setIsOpen((current) => !current)}
         >
-          <UserAvatar alt="Your profile" />
+          <UserAvatar alt="Your profile" src={user?.profileImage} />
         </button>
       </div>
 
@@ -58,11 +69,11 @@ export default function ProfileMenu() {
         <div className="profile-menu__dropdown" role="menu" aria-label="Profile menu">
           <Link
             className="profile-menu__header"
-            to="/profile"
+            to={userId ? `/profile/${encodeURIComponent(userId)}` : '/profile'}
             role="menuitem"
             onClick={() => setIsOpen(false)}
           >
-            <strong>---</strong>
+            <strong>{user?.username || 'Your profile'}</strong>
             <span>Your account and communities</span>
           </Link>
 

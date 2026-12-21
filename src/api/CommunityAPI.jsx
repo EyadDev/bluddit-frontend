@@ -1,5 +1,5 @@
 import { API_URL } from "./config";
-import { cachedRequest } from "./requestCache";
+import { cachedRequest, invalidateRequest } from "./requestCache";
 
 export async function GetCommunities(sortBy, order, num){
     try{
@@ -71,6 +71,7 @@ export async function UpdateCommunity(id, name, description, {
     profileImage,
     removeBannerImage,
     removeProfileImage,
+    rulesList,
 } = {}){
     try{
         const token = sessionStorage.getItem("authToken");
@@ -81,6 +82,10 @@ export async function UpdateCommunity(id, name, description, {
         if (profileImage) formData.append("profileImage", profileImage);
         if (removeBannerImage) formData.append("removeBannerImage", "true");
         if (removeProfileImage) formData.append("removeProfileImage", "true");
+        if (Array.isArray(rulesList)) {
+            formData.append("updateRules", "true");
+            rulesList.forEach((rule, i) => formData.append(`rulesList[${i}]`, rule));
+        }
 
         const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`, {
             method: "PUT",
@@ -95,11 +100,26 @@ export async function UpdateCommunity(id, name, description, {
             throw new Error(data.message || `Community update failed: ${response.status}`);
         }
 
+        invalidateRequest(`community:${id}`);
         return data.community ?? data;
     }
     catch(e){
         console.log(e);
     }
+}
+
+export async function SetCommunityMembership(id, joined, userId) {
+    const token = sessionStorage.getItem("authToken");
+    if (!token) throw new Error("Log in to join a community.");
+    const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}/membership`, {
+        method: joined ? "PUT" : "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || `Membership update failed (${response.status}).`);
+    invalidateRequest(`community:${id}`);
+    invalidateRequest(`user:${userId}`);
+    return data.joined;
 }
 
 export async function DeleteCommunity(id){
