@@ -51,7 +51,7 @@ export async function UpdateVote(id, value){
     const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
         method: "PUT",
         headers,
-        body: JSON.stringify({ value }),
+        body: JSON.stringify({ voteId: id, value }),
     });
 
     await checkVoteResponse(response, headers.Authorization.slice(7));
