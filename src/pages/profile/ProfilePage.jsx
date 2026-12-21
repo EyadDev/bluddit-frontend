@@ -102,14 +102,19 @@ export default function ProfilePage() {
 
       if (ignore) return
 
+      const rawPosts = Array.isArray(postsData)
+        ? postsData
+        : (postsData?.result ?? postsData?.posts ?? [])
+      const validPosts = rawPosts.filter((post) => post && post.id != null)
+
+      const rawVotes = Array.isArray(votesData)
+        ? votesData
+        : (votesData?.result ?? votesData?.votes ?? [])
+
       setResolvedUserId(String(actualId))
       setUser(userData)
-      setPosts(
-        Array.isArray(postsData) ? postsData : (postsData?.result ?? postsData?.posts ?? []),
-      )
-      setVotes(
-        Array.isArray(votesData) ? votesData : (votesData?.result ?? votesData?.votes ?? []),
-      )
+      setPosts(validPosts)
+      setVotes(rawVotes)
       setLoading(false)
     }
 
@@ -126,8 +131,8 @@ export default function ProfilePage() {
   const joinedDate = user?.creationDate || user?.createdAt
   const bludditAge = joinedDate ? new Date(joinedDate).toLocaleDateString() : '---'
 
-  const upvotedVotes = votes.filter((v) => v.value > 0)
-  const downvotedVotes = votes.filter((v) => v.value < 0)
+  const upvotedVotes = votes.filter((v) => v && v.value > 0)
+  const downvotedVotes = votes.filter((v) => v && v.value < 0)
 
   async function handleShare() {
     try {
