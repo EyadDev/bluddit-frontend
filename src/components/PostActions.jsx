@@ -12,10 +12,12 @@ export default function PostActions({
   replyCount,
   itemType,
   entityId,
+  postId,
   canEdit = false,
   canDelete = false,
   onEdit,
   onDelete,
+  onReply,
   isDeleting = false,
   initialVote = 0,
   initialVoteId = null,
@@ -40,7 +42,7 @@ export default function PostActions({
   }, [initialVote, initialVoteId])
 
   async function handleVote(nextVote) {
-    if (votingRef.current || isLoadingVote || itemType === 'comment') return
+    if (votingRef.current || isLoadingVote) return
 
     const updatedVote = vote === nextVote ? 0 : nextVote
     setVoteError('')
@@ -58,10 +60,14 @@ export default function PostActions({
           await UpdateVote(voteId, voteId, updatedVote)
         }
       } else if (updatedVote !== 0) {
-        const targetPostId = entityId
+        const targetPostId = itemType === 'comment' ? postId : entityId
         if (!targetPostId || !entityId) throw new Error('Cannot vote on an item without an ID.')
 
-        const createdVoteId = await CreateVote(targetPostId, updatedVote)
+        const createdVoteId = await CreateVote(
+          targetPostId,
+          updatedVote,
+          itemType === 'comment' ? entityId : null,
+        )
         if (!createdVoteId) throw new Error('The server did not return a vote ID.')
         setVoteId(createdVoteId)
       }
@@ -97,13 +103,13 @@ export default function PostActions({
       <div
         className={`post-actions__votes${vote === 1 ? ' is-liked' : ''}${vote === -1 ? ' is-disliked' : ''}`}
         role="group"
-        aria-label="Post votes"
+        aria-label={`${itemType === 'comment' ? 'Comment' : 'Post'} votes`}
       >
         <button
           className={`interactable post-actions__vote-button${vote === 1 ? ' is-active' : ''}`}
           type="button"
-          disabled={isVoting || isLoadingVote || itemType === 'comment'}
-          aria-label="Like post"
+          disabled={isVoting || isLoadingVote}
+          aria-label={`Like ${itemType === 'comment' ? 'comment' : 'post'}`}
           aria-pressed={vote === 1}
           onClick={(event) => {
             event.stopPropagation()
@@ -122,8 +128,8 @@ export default function PostActions({
         <button
           className={`interactable post-actions__vote-button post-actions__vote-button--dislike${vote === -1 ? ' is-active' : ''}`}
           type="button"
-          disabled={isVoting || isLoadingVote || itemType === 'comment'}
-          aria-label="Dislike post"
+          disabled={isVoting || isLoadingVote}
+          aria-label={`Dislike ${itemType === 'comment' ? 'comment' : 'post'}`}
           aria-pressed={vote === -1}
           onClick={(event) => {
             event.stopPropagation()
@@ -137,7 +143,15 @@ export default function PostActions({
       <button
         className="interactable post-actions__replies"
         type="button"
-        aria-label={replyCountAvailable ? `${replyCount} replies` : 'Reply count unavailable'}
+        aria-label={
+          onReply
+            ? `Reply to comment${replyCountAvailable ? `, ${replyCount} replies` : ''}`
+            : replyCountAvailable ? `${replyCount} replies` : 'Reply count unavailable'
+        }
+        onClick={(event) => {
+          event.stopPropagation()
+          onReply?.()
+        }}
       >
         <img src={commentIcon} alt="" />
         <span>{replyCountAvailable ? replyCount : '---'}</span>

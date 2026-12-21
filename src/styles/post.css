@@ -445,6 +445,16 @@
   line-height: 1.6;
 }
 
+.comment-card__edit-input {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 8px 0 12px 24px;
+}
+
+.comment-card__edit-actions {
+  margin-left: 24px;
+}
+
 .comment-card__content > .post-actions {
   margin-left: 24px;
 }
