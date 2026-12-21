@@ -18,6 +18,46 @@ const ADS = [
     name: 'Spinning Rat',
     url: 'https://spinningrat.online/',
   },
+  {
+    name: 'Pointer Pointer',
+    url: 'https://pointerpointer.com/',
+  },
+  {
+    name: 'Hacker Typer',
+    url: 'https://hackertyper.net/',
+  },
+  {
+    name: 'Endless Horse',
+    url: 'https://endless.horse/',
+  },
+  {
+    name: 'Cat Bounce',
+    url: 'https://cat-bounce.com/',
+  },
+  {
+    name: 'Windows 93',
+    url: 'https://www.windows93.net/',
+  },
+  {
+    name: 'Eel Slap',
+    url: 'https://eelslap.com/',
+  },
+  {
+    name: 'Find the Invisible Cow',
+    url: 'https://findtheinvisiblecow.com/',
+  },
+  {
+    name: 'Rotating Sandwiches',
+    url: 'https://rotatingsandwiches.com/',
+  },
+  {
+    name: 'Smash the Walls',
+    url: 'https://smashthewalls.com/',
+  },
+  {
+    name: 'Crouton',
+    url: 'https://crouton.net/',
+  },
 ]
 
 function getNextAdIndex() {
