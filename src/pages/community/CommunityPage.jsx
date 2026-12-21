@@ -6,8 +6,8 @@ import CommunitySidebar from '../../components/CommunitySidebar'
 import PostCard from '../../components/PostCard'
 import DropDown from '../../components/DropDown'
 import Button from '../../components/Button'
-import { GetCommunityData, GetCommunityPosts } from '../../api/CommunityAPI';
-import { GetUserData, UpdateUser } from '../../api/UserAPI';
+import { GetCommunityData, GetCommunityPosts, SetCommunityMembership } from '../../api/CommunityAPI';
+import { GetUserData } from '../../api/UserAPI';
 import { GetCurrentUserId } from '../../api/AuthAPI';
 import '../../styles/community.css'
 import '../../styles/post.css'
@@ -113,24 +113,10 @@ export default function CommunityPage() {
     setIsUpdatingMembership(true);
 
     try {
-      const updatedUser = await UpdateUser({
-        username: currentUser.username,
-        biography: currentUser.biography ?? '',
-        communityMemberships: nextMemberships,
-      }, currentUserId);
-
-      if (!updatedUser) {
-        setMembershipError('Could not update your community membership. Please try again.');
-        return;
-      }
-
-      const updatedUserData = typeof updatedUser === 'object' ? updatedUser : {};
+      await SetCommunityMembership(id, !isJoined, currentUserId);
       setCurrentUser((user) => ({
         ...user,
-        ...updatedUserData,
-        communityMemberships: Array.isArray(updatedUserData.communityMemberships)
-          ? updatedUserData.communityMemberships
-          : nextMemberships,
+        communityMemberships: nextMemberships,
       }));
       window.dispatchEvent(new Event('membership-changed'));
 
@@ -160,6 +146,9 @@ export default function CommunityPage() {
               </div>
             </div>
             <div className="community-actions">
+              {currentUserId && String(community?.ownerId) === String(currentUserId) && (
+                <Button text="Edit community" type="button" onClick={() => navigate(`/community/${encodeURIComponent(id)}/edit`)} />
+              )}
               <Button
                 text={isUpdatingMembership ? 'Updating...' : isJoined ? 'Joined' : 'Join'}
                 type="button"
