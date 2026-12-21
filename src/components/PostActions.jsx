@@ -1,24 +1,66 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import likeUnclicked from '../assets/like_unclicked.png'
 import likeClicked from '../assets/like_clicked.png'
 import commentIcon from '../assets/comment.png'
 import ContentActionButtons from './ContentActionButtons'
+import { CreateVote, DeleteVote, UpdateVote } from '../api/VoteAPI'
 
 export default function PostActions({
   positiveVotes,
   negativeVotes,
   replyCount,
   itemType,
+  entityId,
+  canEdit = false,
+  canDelete = false,
+  initialVote = 0,
+  initialVoteId = null,
+  isLoadingVote = false,
   showClanker = false,
 }) {
-  const [vote, setVote] = useState(0)
-  const totalVotes = positiveVotes + (vote === 1 ? 1 : 0)
-    - negativeVotes - (vote === -1 ? 1 : 0)
+  const [vote, setVote] = useState(initialVote)
+  const [voteId, setVoteId] = useState(initialVoteId)
+  const [isVoting, setIsVoting] = useState(false)
+  const [voteError, setVoteError] = useState('')
+  const totalVotes = positiveVotes - negativeVotes + vote - initialVote
   const votesAvailable = Number.isFinite(positiveVotes) && Number.isFinite(negativeVotes)
   const replyCountAvailable = Number.isFinite(replyCount)
 
-  function handleVote(nextVote) {
-    setVote((currentVote) => currentVote === nextVote ? 0 : nextVote)
+  useEffect(() => {
+    setVote(initialVote ?? 0)
+    setVoteId(initialVoteId ?? null)
+  }, [initialVote, initialVoteId])
+
+  async function handleVote(nextVote) {
+    if (isVoting || isLoadingVote || itemType === 'comment') return
+
+    const updatedVote = vote === nextVote ? 0 : nextVote
+    setVoteError('')
+    setIsVoting(true)
+
+    try {
+      if (voteId) {
+        if (updatedVote === 0) {
+          await DeleteVote(voteId)
+          setVoteId(null)
+        } else {
+          await UpdateVote(voteId, voteId, updatedVote)
+        }
+      } else if (updatedVote !== 0) {
+        const targetPostId = entityId
+        if (!targetPostId || !entityId) throw new Error('Cannot vote on an item without an ID.')
+
+        const createdVoteId = await CreateVote(targetPostId, updatedVote)
+        if (!createdVoteId) throw new Error('The server did not return a vote ID.')
+        setVoteId(createdVoteId)
+      }
+
+      setVote(updatedVote)
+    } catch (error) {
+      setVoteError(error instanceof Error ? error.message : 'Could not save your vote.')
+    } finally {
+      setIsVoting(false)
+    }
   }
 
   return (
@@ -31,6 +73,7 @@ export default function PostActions({
         <button
           className={`interactable post-actions__vote-button${vote === 1 ? ' is-active' : ''}`}
           type="button"
+          disabled={isVoting || isLoadingVote || itemType === 'comment'}
           aria-label="Like post"
           aria-pressed={vote === 1}
           onClick={(event) => {
@@ -50,6 +93,7 @@ export default function PostActions({
         <button
           className={`interactable post-actions__vote-button post-actions__vote-button--dislike${vote === -1 ? ' is-active' : ''}`}
           type="button"
+          disabled={isVoting || isLoadingVote || itemType === 'comment'}
           aria-label="Dislike post"
           aria-pressed={vote === -1}
           onClick={(event) => {
@@ -69,9 +113,15 @@ export default function PostActions({
         <img src={commentIcon} alt="" />
         <span>{replyCountAvailable ? replyCount : '---'}</span>
       </button>
-      {itemType && (
-        <ContentActionButtons itemType={itemType} showClanker={showClanker} />
+      {itemType && (canEdit || canDelete || showClanker) && (
+        <ContentActionButtons
+          itemType={itemType}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          showClanker={showClanker}
+        />
       )}
+      {voteError && <span className="post-actions__error" role="alert">{voteError}</span>}
     </div>
   )
 }

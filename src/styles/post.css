@@ -133,6 +133,11 @@
   gap: 8px;
 }
 
+.post-actions__error {
+  color: #ff7b72;
+  font-size: 12px;
+}
+
 .post-actions__votes {
   display: flex;
   align-items: center;

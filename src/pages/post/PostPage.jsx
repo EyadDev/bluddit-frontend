@@ -7,8 +7,10 @@ import DropDown from '../../components/DropDown'
 import TextField from '../../components/TextField'
 import UserAvatar from '../../components/UserAvatar'
 import { GetPostComments, GetPostData } from '../../api/PostAPI'
+import { CreateComment } from '../../api/CommentAPI'
 import { GetCommunityData } from '../../api/CommunityAPI'
-import { GetUserData } from '../../api/UserAPI'
+import { GetUserData, GetUserVotes } from '../../api/UserAPI'
+import { GetCurrentUserId } from '../../api/AuthAPI'
 import communityImage from '../../assets/Community.png'
 import '../../styles/post.css'
 
@@ -30,6 +32,21 @@ function nestComments(comments) {
   return topLevelComments
 }
 
+function addUserVotesToComments(comments, userVotes) {
+  if (!Array.isArray(comments)) return comments
+
+  return comments.map((comment) => {
+    const vote = userVotes.find(
+      (userVote) => String(userVote.commentId) === String(comment.id),
+    )
+    return {
+      ...comment,
+      currentUserVote: vote?.value ?? 0,
+      currentUserVoteId: vote?.id ?? null,
+    }
+  })
+}
+
 export default function PostPage() {
   const { id } = useParams()
   const [post, setPost] = useState(null)
@@ -38,6 +55,9 @@ export default function PostPage() {
   const [owner, setOwner] = useState(null)
   const [comments, setComments] = useState(null)
   const [commentsLoading, setCommentsLoading] = useState(true)
+  const [commentDraft, setCommentDraft] = useState('')
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false)
+  const [commentError, setCommentError] = useState('')
 
   useEffect(() => {
     async function loadPost() {
@@ -47,19 +67,80 @@ export default function PostPage() {
       const author = await GetUserData(post.authorId)
       const owner = await GetUserData(community.ownerId)
       const comments = await GetPostComments(id, 'date', -1)
+      const currentUserId = GetCurrentUserId()
+      const votes = currentUserId ? await GetUserVotes(currentUserId) : []
+      const userVotes = Array.isArray(votes) ? votes : []
+      const postVote = userVotes.find(
+        (vote) => String(vote.postId) === String(post.id) && !vote.commentId,
+      )
 
-      setPost(post)
+      setPost({
+        ...post,
+        currentUserVote: postVote?.value ?? 0,
+        currentUserVoteId: postVote?.id ?? null,
+      })
       setCommunity(community)
       setAuthor(author)
       setOwner(owner)
-      setComments(comments)
+      setComments(addUserVotesToComments(comments, userVotes))
       setCommentsLoading(false)
     }
 
     loadPost()
   }, [id])
 
+  async function handleCommentKeyDown(event) {
+    if (event.key !== 'Enter') return
+
+    event.preventDefault()
+    if (isSubmittingComment) return
+
+    const content = commentDraft.trim()
+    if (!content) return
+
+    const currentUserId = GetCurrentUserId()
+    if (!currentUserId) {
+      setCommentError('Log in to post a comment.')
+      return
+    }
+
+    if (!post?.id) return
+
+    setCommentError('')
+    setIsSubmittingComment(true)
+
+    try {
+      const createdCommentId = await CreateComment(post.id, content)
+      if (createdCommentId == null) {
+        setCommentError('Could not post your comment. Please try again.')
+        return
+      }
+
+      setCommentDraft('')
+      const refreshedComments = await GetPostComments(id, 'date', -1)
+      if (!Array.isArray(refreshedComments)) {
+        setCommentError('Your comment was posted, but comments could not be refreshed.')
+        return
+      }
+
+      const votes = await GetUserVotes(currentUserId)
+      const userVotes = Array.isArray(votes) ? votes : []
+      setComments(addUserVotesToComments(refreshedComments, userVotes))
+    } catch (error) {
+      setCommentError(error instanceof Error ? error.message : 'Could not post your comment.')
+    } finally {
+      setIsSubmittingComment(false)
+    }
+  }
+
   const imageURL = post?.imageURL ?? post?.imageUrl
+  const currentUserId = GetCurrentUserId()
+  const isPostAuthor = Boolean(
+    currentUserId && post?.authorId && currentUserId === String(post.authorId),
+  )
+  const isCommunityOwner = Boolean(
+    currentUserId && community?.ownerId && currentUserId === String(community.ownerId),
+  )
 
   return (
     <main className="page-shell">
@@ -147,6 +228,12 @@ export default function PostPage() {
               negativeVotes={post?.downvotes ?? null}
               replyCount={Array.isArray(comments) ? comments.length : null}
               itemType="post"
+              entityId={post?.id}
+              canEdit={isPostAuthor}
+              canDelete={isPostAuthor || isCommunityOwner}
+              initialVote={post?.currentUserVote ?? 0}
+              initialVoteId={post?.currentUserVoteId}
+              isLoadingVote={!post}
               showClanker
             />
             <div className="post-page__controls">
@@ -154,15 +241,26 @@ export default function PostPage() {
                 options={['Best', 'New', 'Old']}
                 ariaLabel="Sort replies"
               />
-              <TextField placeholder="Write your comment..." />
+              <TextField
+                placeholder="Write your comment..."
+                value={commentDraft}
+                onChange={(event) => setCommentDraft(event.target.value)}
+                onKeyDown={handleCommentKeyDown}
+                disabled={!post || isSubmittingComment}
+              />
             </div>
+            {commentError && <p role="alert">{commentError}</p>}
 
             <section className="post-page__comments" aria-label="Comments">
               {commentsLoading ? (
                 <p>Loading comments...</p>
               ) : Array.isArray(comments) ? (
                 nestComments(comments).map((comment) => (
-                  <CommentCard key={comment.id} comment={comment} />
+                  <CommentCard
+                    key={comment.id}
+                    comment={comment}
+                    communityOwnerId={community?.ownerId}
+                  />
                 ))
               ) : (
                 <p role="alert">Could not load comments.</p>

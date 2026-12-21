@@ -3,12 +3,18 @@ import UserAvatar from './UserAvatar'
 import PostActions from './PostActions'
 import { useNavigate } from 'react-router'
 import { GetPostComments } from '../api/PostAPI'
-import { GetUserData } from '../api/UserAPI'
+import { GetUserData, GetUserVotes } from '../api/UserAPI'
+import { GetCurrentUserId } from '../api/AuthAPI'
+import { GetCommunityData } from '../api/CommunityAPI'
 
 export default function PostCard({ post }) {
   const navigate = useNavigate()
   const [authorData, setAuthorData] = useState(null)
   const [commentCount, setCommentCount] = useState(post.replyCount ?? null)
+  const [userVote, setUserVote] = useState(0)
+  const [userVoteId, setUserVoteId] = useState(null)
+  const [voteLoading, setVoteLoading] = useState(() => Boolean(GetCurrentUserId()))
+  const [communityOwnerId, setCommunityOwnerId] = useState(null)
 
   useEffect(() => {
     let ignore = false
@@ -42,10 +48,66 @@ export default function PostCard({ post }) {
     }
   }, [post.id])
 
+  useEffect(() => {
+    let ignore = false
+
+    async function loadCommunityOwner() {
+      const community = post.communityId
+        ? await GetCommunityData(post.communityId)
+        : null
+      if (!ignore) setCommunityOwnerId(community?.ownerId ?? null)
+    }
+
+    loadCommunityOwner()
+
+    return () => {
+      ignore = true
+    }
+  }, [post.communityId])
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadUserVote() {
+      const userId = GetCurrentUserId()
+      if (!userId) {
+        setUserVote(0)
+        setUserVoteId(null)
+        setVoteLoading(false)
+        return
+      }
+
+      setVoteLoading(true)
+      const votes = await GetUserVotes(userId)
+      if (ignore) return
+
+      const existingVote = Array.isArray(votes)
+        ? votes.find((vote) => String(vote.postId) === String(post.id) && !vote.commentId)
+        : null
+
+      setUserVote(existingVote?.value ?? 0)
+      setUserVoteId(existingVote?.id ?? null)
+      setVoteLoading(false)
+    }
+
+    loadUserVote()
+
+    return () => {
+      ignore = true
+    }
+  }, [post.id])
+
   const authorName = typeof post.author === 'string'
       ? post.author
       : post.author?.username ?? authorData?.username ?? 'Unknown user'
     const authorId = authorData?.id ?? post.authorId ?? post.author?.id ?? post.author
+    const currentUserId = GetCurrentUserId()
+    const isPostAuthor = Boolean(
+      currentUserId && post.authorId && String(currentUserId) === String(post.authorId),
+    )
+    const isCommunityOwner = Boolean(
+      currentUserId && communityOwnerId && String(currentUserId) === String(communityOwnerId),
+    )
     const image = post.imageUrl ?? post.image
     const imageAlt = post.imageAlt ?? post.title ?? 'Post image'
     const createdAt = post.creationDate ?? post.createdAt
@@ -90,6 +152,12 @@ export default function PostCard({ post }) {
             negativeVotes={post.negativeVotes ?? post.downvotes ?? 0}
             replyCount={commentCount}
             itemType="post"
+            entityId={post.id}
+            canEdit={isPostAuthor}
+            canDelete={isPostAuthor || isCommunityOwner}
+            initialVote={userVote}
+            initialVoteId={userVoteId}
+            isLoadingVote={voteLoading}
             showClanker
           />
         </div>

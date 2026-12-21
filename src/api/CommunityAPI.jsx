@@ -60,22 +60,36 @@ export async function GetCommunityPosts(id, sortBy, order){
     }
 }
 
-export async function UpdateCommunity(id, name, description){
+export async function UpdateCommunity(id, name, description, {
+    bannerImage,
+    profileImage,
+    removeBannerImage,
+    removeProfileImage,
+} = {}){
     try{
         const token = sessionStorage.getItem("authToken");
+        const formData = new FormData();
+        if (name !== undefined && name !== null) formData.append("name", name);
+        if (description !== undefined && description !== null) formData.append("description", description);
+        if (bannerImage) formData.append("bannerImage", bannerImage);
+        if (profileImage) formData.append("profileImage", profileImage);
+        if (removeBannerImage) formData.append("removeBannerImage", "true");
+        if (removeProfileImage) formData.append("removeProfileImage", "true");
+
         const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
-                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ name, description }),
+            body: formData,
         });
 
+        const data = await response.json();
         if (!response.ok) {
-            const data = await response.json();
             throw new Error(data.message || `Community update failed: ${response.status}`);
         }
+
+        return data.community ?? data;
     }
     catch(e){
         console.log(e);
@@ -101,24 +115,31 @@ export async function DeleteCommunity(id){
     }
 }
 
-export async function CreateCommunity(name, description){
+export async function CreateCommunity(name, description, {
+    bannerImage,
+    profileImage,
+} = {}){
     try{
         const token = sessionStorage.getItem("authToken");
+        const formData = new FormData();
+        formData.append("name", name);
+        if (description !== undefined && description !== null) formData.append("description", description);
+        if (bannerImage) formData.append("bannerImage", bannerImage);
+        if (profileImage) formData.append("profileImage", profileImage);
 
         const response = await fetch(`${API_URL}/communities`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ name, description }),
+            body: formData,
         });
 
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Community creation failed: ${response.status}`);
 
-        return data.id;
+        return data.community?.id;
     }
     catch(e){
         console.log(e);

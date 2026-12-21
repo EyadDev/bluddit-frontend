@@ -121,16 +121,33 @@ export async function Register(username, password){
     }
 }
 
-export async function UpdateUser(id, username, biography){
+export async function UpdateUser(id, username, biography, {
+    profileImage,
+    removeProfileImage,
+    communityMemberships,
+    isAdmin,
+} = {}){
     try{
         const token = sessionStorage.getItem("authToken");
+        const formData = new FormData();
+        formData.append("username", username);
+        if (biography !== undefined && biography !== null) formData.append("biography", biography);
+        if (profileImage) formData.append("profileImage", profileImage);
+        if (removeProfileImage) formData.append("removeProfileImage", "true");
+        if (isAdmin !== undefined) formData.append("isAdmin", String(isAdmin));
+        if (Array.isArray(communityMemberships)) {
+            communityMemberships.forEach((membership, index) => {
+                formData.append(`communityMemberships[${index}].communityId`, membership.communityId);
+                formData.append(`communityMemberships[${index}].role`, String(membership.role));
+            });
+        }
+
         const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
-                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ username, biography }),
+            body: formData,
         });
 
         const data = await response.json();

@@ -1,65 +1,47 @@
 import { API_URL } from "./config";
 
+function getAuthHeaders(includeJson = false){
+    const token = sessionStorage.getItem("authToken");
+    if (!token) throw new Error("You must be logged in to vote.");
+
+    return {
+        ...(includeJson ? { "Content-Type": "application/json" } : {}),
+        Authorization: `Bearer ${token}`,
+    };
+}
+
 export async function CreateVote(postId, value){
-    try{
-        const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`${API_URL}/votes`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ postId, value }),
-        });
+    const response = await fetch(`${API_URL}/votes`, {
+        method: "POST",
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({ postId, value }),
+    });
 
-        const data = await response.json();
+    if (!response.ok) throw new Error(`Vote creation failed: ${response.status}`);
 
-        if (!response.ok) throw new Error(data.message || `Vote creation failed: ${response.status}`);
-
-        return data.id;
-    }
-    catch(e){
-        console.log(e);
-    }
+    const data = await response.json();
+    return data.id;
 }
 
 export async function UpdateVote(id, voteId, value){
-    try{
-        const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ voteId, value }),
-        });
+    const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({ voteId, value }),
+    });
 
-        if (!response.ok) {
-            const data = await response.json();
-            throw new Error(data.message || `Vote update failed: ${response.status}`);
-        }
-    }
-    catch(e){
-        console.log(e);
-    }
+    if (!response.ok) throw new Error(`Vote update failed: ${response.status}`);
+
+    return true;
 }
 
 export async function DeleteVote(id){
-    try{
-        const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${token}` },
-        });
+    const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+    });
 
-        const data = await response.json();
+    if (!response.ok) throw new Error(`Vote deletion failed: ${response.status}`);
 
-        if (!response.ok) throw new Error(data.message || `Vote deletion failed: ${response.status}`);
-
-        return data;
-    }
-    catch(e){
-        console.log(e);
-    }
+    return true;
 }

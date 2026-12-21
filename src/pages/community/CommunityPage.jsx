@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import CommunityBanner from '../../components/CommunityBanner'
 import CommunityAvatar from '../../components/CommunityAvatar'
 import CommunitySidebar from '../../components/CommunitySidebar'
@@ -20,6 +20,7 @@ const POST_SORTS = {
 
 export default function CommunityPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [community, setCommunity] = useState(null);
   const [owner, setOwner] = useState(null);
   const [posts, setPosts] = useState(null);
@@ -50,18 +51,22 @@ export default function CommunityPage() {
   return (
     <main className="page-shell">
       <div className="community-page">
-        <CommunityBanner bannerURI={community?.BannerURI} />
+        <CommunityBanner bannerURI={community?.bannerImageUrl} />
         <div className="community-layout">
           <div className="community-main-content">
             <div className="community-identity">
               <div className="community-identity__heading">
-                <CommunityAvatar />
+                <CommunityAvatar src={community?.profileImageUrl} />
                 <h1>{community?.name ?? '---'}</h1>
               </div>
             </div>
             <div className="community-actions">
               <Button text="Join" />
-              <Button text="Create Post" />
+              <Button
+                text="Create Post"
+                type="button"
+                onClick={() => navigate(`/post/create?communityId=${encodeURIComponent(id)}`)}
+              />
               <DropDown
                 options={['Top', 'Bottom', 'New', 'Old']}
                 value={postSort}

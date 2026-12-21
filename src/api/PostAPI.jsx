@@ -72,6 +72,25 @@ export async function GetPostVotes(id){
     }
 }
 
+export async function GetPostSummary(id){
+    try{
+        const token = sessionStorage.getItem("authToken");
+        const response = await fetch(`${API_URL}/ai/posts/${encodeURIComponent(id)}/summary`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to summarize post: ${response.status}`);
+
+        return data.summary;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
 export async function GetPostComments(id, sortBy, order){
     try{
         const query = new URLSearchParams();
@@ -94,16 +113,21 @@ export async function GetPostComments(id, sortBy, order){
     }
 }
 
-export async function CreatePost(communityId, title, body){
+export async function CreatePost(communityId, title, body, image){
     try{
         const token = sessionStorage.getItem("authToken");
+        const formData = new FormData();
+        formData.append("communityId", communityId);
+        formData.append("title", title);
+        formData.append("body", body);
+        if (image) formData.append("image", image);
+
         const response = await fetch(`${API_URL}/posts`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ communityId, title, body }),
+            body: formData,
         });
 
         const data = await response.json();
@@ -117,16 +141,21 @@ export async function CreatePost(communityId, title, body){
     }
 }
 
-export async function UpdatePost(id, title, body){
+export async function UpdatePost(id, title, body, { image, removeImage } = {}){
     try{
         const token = sessionStorage.getItem("authToken");
+        const formData = new FormData();
+        formData.append("title", title);
+        formData.append("body", body);
+        if (image) formData.append("image", image);
+        if (removeImage) formData.append("removeImage", "true");
+
         const response = await fetch(`${API_URL}/posts/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
-                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ title, body }),
+            body: formData,
         });
 
         const data = await response.json();

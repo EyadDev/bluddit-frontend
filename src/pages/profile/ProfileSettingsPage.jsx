@@ -1,6 +1,7 @@
 // Profile settings page - edits account, profile, and viewing preferences
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { GetCurrentUserId } from '../../api/AuthAPI'
 import useProfileAssets, { setProfileAsset } from '../../hooks/useProfileAssets'
 import { ChangeUserPassword, GetUserData, UpdateUser } from '../../api/UserAPI'
 import Button from '../../components/Button'
@@ -23,19 +24,6 @@ const initialForm = {
   confirmPassword: '',
   autoplay: false,
   emailUpdates: false,
-}
-
-// Read the logged-in user's ID from the JWT stored in sessionStorage
-function getUserId() {
-  try {
-    const token = sessionStorage.getItem('authToken')
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const payload = JSON.parse(atob(base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=')))
-    const key = Object.keys(payload).find((name) => /nameidentifier|nameid/i.test(name))
-    return key ? payload[key] : ''
-  } catch {
-    return ''
-  }
 }
 
 const IMAGE_LIMITS = {
@@ -162,7 +150,7 @@ export default function ProfileSettingsPage() {
     let ignore = false
 
     async function loadUser() {
-      const id = getUserId()
+      const id = GetCurrentUserId()
       if (!id) return
 
       setUserId(id)

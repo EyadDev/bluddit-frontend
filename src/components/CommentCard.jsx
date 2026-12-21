@@ -4,8 +4,9 @@ import PostActions from './PostActions'
 import ThreadLine from './ThreadLine'
 import UserAvatar from './UserAvatar'
 import { GetUserData } from '../api/UserAPI'
+import { GetCurrentUserId } from '../api/AuthAPI'
 
-export default function CommentCard({ comment, replyDepth = 0 }) {
+export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 }) {
   const [authorData, setAuthorData] = useState(null)
   const hasReplies = Boolean(comment.replies?.length)
   const showThreadLine = replyDepth > 0 || hasReplies
@@ -13,6 +14,13 @@ export default function CommentCard({ comment, replyDepth = 0 }) {
     ? comment.author
     : comment.author?.username ?? authorData?.username ?? 'Unknown user'
   const authorId = authorData?.id ?? comment.authorId ?? comment.author?.id ?? comment.author
+  const currentUserId = GetCurrentUserId()
+  const isCommentAuthor = Boolean(
+    currentUserId && comment.authorId && String(currentUserId) === String(comment.authorId),
+  )
+  const isCommunityOwner = Boolean(
+    currentUserId && communityOwnerId && String(currentUserId) === String(communityOwnerId),
+  )
   const createdAt = comment.creationDate ?? comment.createdAt
   const displayDate = comment.timeSincePosted ?? (
     createdAt ? new Date(createdAt).toLocaleDateString() : ''
@@ -69,6 +77,11 @@ export default function CommentCard({ comment, replyDepth = 0 }) {
           negativeVotes={comment.negativeVotes ?? comment.downvotes ?? 0}
           replyCount={comment.replyCount ?? comment.replies?.length ?? 0}
           itemType="comment"
+          entityId={comment.id}
+          canEdit={isCommentAuthor}
+          canDelete={isCommentAuthor || isCommunityOwner}
+          initialVote={comment.currentUserVote ?? 0}
+          initialVoteId={comment.currentUserVoteId}
         />
       </div>
 
@@ -78,6 +91,7 @@ export default function CommentCard({ comment, replyDepth = 0 }) {
             <CommentCard
               key={reply.id}
               comment={reply}
+              communityOwnerId={communityOwnerId}
               replyDepth={replyDepth + 1}
             />
           ))}

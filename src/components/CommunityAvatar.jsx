@@ -1,11 +1,11 @@
 import communityImage from '../assets/Community.png'
 
-export default function CommunityAvatar() {
+export default function CommunityAvatar({ src, alt = 'Community' }) {
   return (
     <img
       className="avatar interactable community-avatar"
-      src={communityImage}
-      alt="Community"
+      src={src || communityImage}
+      alt={alt}
     />
   )
 }

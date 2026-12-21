@@ -57,15 +57,7 @@ export default function Header() {
 
           <div className="site-header__actions">
             {isLoggedIn ? (
-              <>
-                <Link className="site-header__create" to="/post/create">
-                  <span className="site-header__create-plus" aria-hidden="true">
-                    +
-                  </span>
-                  Create
-                </Link>
-                <ProfileMenu />
-              </>
+              <ProfileMenu />
             ) : (
               <>
                 <Link className="site-header__auth-link" to="/login">
