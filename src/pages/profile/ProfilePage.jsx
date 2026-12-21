@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
-import { GetUserData, GetUserPosts, GetUserVotes, GetUsers } from '../../api/UserAPI'
+import { Link, useParams } from 'react-router'
+import { GetUserComments, GetUserData, GetUserPosts, GetUserVotes, GetUsers } from '../../api/UserAPI'
 import { GetPostData } from '../../api/PostAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
 import Button from '../../components/Button'
@@ -35,6 +35,8 @@ export default function ProfilePage() {
   const [posts, setPosts] = useState([])
   const [visiblePosts, setVisiblePosts] = useState(25)
   const [votes, setVotes] = useState([])
+  const [commentActivity, setCommentActivity] = useState(null)
+  const [commentPostTitles, setCommentPostTitles] = useState({})
   const [votedPosts, setVotedPosts] = useState({})
   const [loadingVotedPosts, setLoadingVotedPosts] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -55,6 +57,7 @@ export default function ProfilePage() {
       setPosts([])
       setVisiblePosts(25)
       setVotes([])
+      setCommentActivity(null)
       setResolvedUserId('')
       setActiveTab('overview')
       setShareStatus('')
@@ -127,6 +130,43 @@ export default function ProfilePage() {
       ignore = true
     }
   }, [routeParam, myUserId])
+
+  useEffect(() => {
+    if (activeTab !== 'comments' || !resolvedUserId) return
+    let ignore = false
+
+    async function loadComments() {
+      const comments = await GetUserComments(resolvedUserId)
+      if (ignore) return
+      if (!Array.isArray(comments)) {
+        setCommentActivity({ userId: resolvedUserId, error: true })
+        return
+      }
+
+      setCommentActivity({ userId: resolvedUserId, comments: comments.filter(Boolean) })
+    }
+
+    loadComments()
+    return () => { ignore = true }
+  }, [activeTab, resolvedUserId])
+
+  useEffect(() => {
+    if (activeTab !== 'comments' || !commentActivity?.comments || commentActivity.userId !== resolvedUserId) return
+    let ignore = false
+    async function loadPostTitles() {
+      const ids = [...new Set(commentActivity.comments.slice(0, visiblePosts)
+        .filter((comment) => comment.postId).map((comment) => comment.postId))]
+      for (let i = 0; i < ids.length; i += 10) {
+        const batch = await Promise.all(ids.slice(i, i + 10).map(GetPostData))
+        if (ignore) return
+        const titles = {}
+        batch.forEach((post) => { if (post?.id) titles[post.id] = post.title })
+        setCommentPostTitles((current) => ({ ...current, ...titles }))
+      }
+    }
+    loadPostTitles()
+    return () => { ignore = true }
+  }, [activeTab, commentActivity, resolvedUserId, visiblePosts])
 
   useEffect(() => {
     if (activeTab !== 'upvoted' && activeTab !== 'downvoted') return
@@ -212,6 +252,35 @@ export default function ProfilePage() {
       const available = ids.map((id) => votedPosts[id]).filter(Boolean)
       if (!available.length) return <p className="profile-activity__empty">No available posts to show.</p>
       return available.slice(0, visiblePosts).map((post) => <PostCard key={post.id} post={post} />)
+    }
+
+    if (activeTab === 'comments') {
+      if (!commentActivity || commentActivity.userId !== resolvedUserId) {
+        return <p className="profile-activity__empty">Loading comments...</p>
+      }
+      if (commentActivity.error) {
+        return <p className="profile-activity__empty">Could not load comments.</p>
+      }
+      const { comments } = commentActivity
+      if (!comments.length) return <p className="profile-activity__empty">No comments yet.</p>
+      return <>{comments.slice(0, visiblePosts).map((comment) => (
+        <article className="profile-comment" key={comment.id}>
+          <div className="profile-comment__header">
+            {comment.postId ? (
+              <Link className="profile-comment__context" to={`/post/${encodeURIComponent(comment.postId)}`}>
+                {commentPostTitles[comment.postId] || 'View post'}
+              </Link>
+            ) : <span>Post unavailable</span>}
+          </div>
+          <p className="profile-comment__body">{comment.content}</p>
+        </article>
+      ))}
+        {comments.length > visiblePosts && (
+          <button className="interactable button" type="button" onClick={() => setVisiblePosts((n) => n + 25)}>
+            Load more
+          </button>
+        )}
+      </>
     }
 
     return <p className="profile-activity__empty">{EMPTY_MESSAGES[activeTab]}</p>
