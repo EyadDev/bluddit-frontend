@@ -138,6 +138,7 @@ export async function CreatePost(communityId, title, body, image){
     }
     catch(e){
         console.log(e);
+        throw e;
     }
 }
 

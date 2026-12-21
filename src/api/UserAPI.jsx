@@ -1,5 +1,5 @@
 import { API_URL } from "./config";
-import { Login } from "./AuthAPI";
+import { GetCurrentUserId, Login } from "./AuthAPI";
 
 export async function GetUsers(sortBy, order, num){
     try{
@@ -121,43 +121,37 @@ export async function Register(username, password){
     }
 }
 
-export async function UpdateUser(id, username, biography, {
-    profileImage,
-    removeProfileImage,
-    communityMemberships,
-    isAdmin,
-} = {}){
+export async function UpdateUser(userData, userId = GetCurrentUserId()){
+    const token = sessionStorage.getItem("authToken");
+    if (!token || !userId) return null;
+ 
     try{
-        const token = sessionStorage.getItem("authToken");
         const formData = new FormData();
-        formData.append("username", username);
-        if (biography !== undefined && biography !== null) formData.append("biography", biography);
-        if (profileImage) formData.append("profileImage", profileImage);
-        if (removeProfileImage) formData.append("removeProfileImage", "true");
-        if (isAdmin !== undefined) formData.append("isAdmin", String(isAdmin));
-        if (Array.isArray(communityMemberships)) {
-            communityMemberships.forEach((membership, index) => {
-                formData.append(`communityMemberships[${index}].communityId`, membership.communityId);
-                formData.append(`communityMemberships[${index}].role`, String(membership.role));
-            });
-        }
-
-        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`, {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            body: formData,
+        formData.append("username", userData.username.trim());
+        formData.append("biography", userData.biography ?? "");
+ 
+        (userData.communityMemberships ?? []).forEach((membership, i) => {
+            formData.append(`communityMemberships[${i}].communityId`, membership.communityId);
+            formData.append(`communityMemberships[${i}].role`, membership.role);
         });
-
-        const data = await response.json();
-
-        if (!response.ok) throw new Error(data.message || `User update failed: ${response.status}`);
-
-        return data;
+ 
+        if (userData.isAdmin !== undefined) formData.append("isAdmin", userData.isAdmin);
+        if (userData.profileImage) formData.append("profileImage", userData.profileImage);
+        if (userData.removeProfileImage) formData.append("removeProfileImage", "true");
+ 
+        const response = await fetch(`https://localhost:7100/users/${userId}`, {
+            method: "PUT",
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData
+        });
+ 
+        if (!response.ok) throw new Error(`Update failed (${response.status}): ${await response.text()}`);
+ 
+        return await response.json();
     }
     catch(e){
         console.log(e);
+        return null;
     }
 }
 

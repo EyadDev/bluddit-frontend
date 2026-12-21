@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Button from './Button'
 
-export default function ImageView() {
+export default function ImageView({ onFileChange }) {
   const [preview, setPreview] = useState('')
   const [error, setError] = useState('')
   const [isDragging, setIsDragging] = useState(false)
@@ -18,8 +18,15 @@ export default function ImageView() {
   function handleFile(file) {
     setError('')
 
-    if (!file || !file.type.startsWith('image/')) {
-      setError('Please select a valid image file.')
+    if (!file) return
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Choose a JPG, PNG, or WebP image.')
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Images must be 5 MB or smaller.')
       return
     }
 
@@ -43,6 +50,7 @@ export default function ImageView() {
       image.onload = () => {
         if (isActiveRef.current) {
           setPreview(String(reader.result))
+          onFileChange?.(file)
         }
       }
 
@@ -90,6 +98,7 @@ export default function ImageView() {
               onClick={() => {
                 setPreview('')
                 setError('')
+                onFileChange?.(null)
               }}
             />
           </div>
@@ -109,7 +118,7 @@ export default function ImageView() {
         ref={inputRef}
         className="image-view__input"
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         onChange={handleInputChange}
       />
 
