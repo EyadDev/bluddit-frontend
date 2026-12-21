@@ -96,7 +96,7 @@ export default function CommunityPage() {
     setIsUpdatingMembership(true);
 
     try {
-      await SetCommunityMembership(id, !isJoined, currentUserId);
+      await SetCommunityMembership(id, !isJoined, currentUserId, currentUser);
       window.dispatchEvent(new Event('membership-changed'));
 
       const updatedCommunity = await GetCommunityData(id);

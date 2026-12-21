@@ -105,13 +105,37 @@ export async function UpdateCommunity(id, name, description, {
         return data.community ?? data;
 }
 
-export async function SetCommunityMembership(id, joined, userId) {
+export async function SetCommunityMembership(communityId, joined, userId, currentUser) {
     const token = GetAuthToken();
     if (!token || !userId) throw new Error("Log in to update your communities.");
-    const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}/membership`, {
-        method: joined ? "PUT" : "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+
+    const existing = Array.isArray(currentUser?.communityMemberships)
+        ? currentUser.communityMemberships
+        : [];
+
+    const updatedMemberships = joined
+        ? [
+            ...existing.filter((m) => String(m.communityId) !== String(communityId)),
+            { communityId, role: 0 },
+          ]
+        : existing.filter((m) => String(m.communityId) !== String(communityId));
+
+    const formData = new FormData();
+    formData.append("username", currentUser.username);
+    if (currentUser.biography) {
+        formData.append("biography", currentUser.biography);
+    }
+    updatedMemberships.forEach((m, i) => {
+        formData.append(`communityMemberships[${i}].communityId`, m.communityId);
+        formData.append(`communityMemberships[${i}].role`, String(m.role ?? 0));
     });
+
+    const response = await fetch(`${API_URL}/users/${encodeURIComponent(userId)}`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+    });
+
     if (response.status === 401) {
         SignOut(token);
         throw new Error("Your session expired. Log in again.");
@@ -120,7 +144,8 @@ export async function SetCommunityMembership(id, joined, userId) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.message || `Could not update membership (${response.status}).`);
     }
-    invalidateRequest(`community:${id}`);
+
+    invalidateRequest(`community:${communityId}`);
     invalidateRequest(`user:${userId}`);
     await GetUserData(userId);
     return joined;
