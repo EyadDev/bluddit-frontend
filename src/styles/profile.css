@@ -222,6 +222,19 @@
   background-color: transparent;
 }
 
+.profile-activity .post-card__body-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: 6px;
+  color: #c9d1d9;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .profile-activity__empty {
   padding: 44px 20px;
   color: #8b949e;

@@ -20,7 +20,7 @@ export async function CreateVote(postId, value, commentId = null){
     const response = await fetch(`${API_URL}/votes`, {
         method: "POST",
         headers: getAuthHeaders(true),
-        body: JSON.stringify(commentId == null ? { postId, value } : { postId, commentId, value }),
+        body: JSON.stringify(commentId == null ? { postId, value } : { commentId, value }),
     });
 
     if (!response.ok) throw new Error(`Vote creation failed: ${response.status}`);
@@ -30,11 +30,11 @@ export async function CreateVote(postId, value, commentId = null){
     return data.id;
 }
 
-export async function UpdateVote(id, voteId, value){
+export async function UpdateVote(id, value){
     const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
         method: "PUT",
         headers: getAuthHeaders(true),
-        body: JSON.stringify({ voteId, value }),
+        body: JSON.stringify({ value }),
     });
 
     if (!response.ok) throw new Error(`Vote update failed: ${response.status}`);
