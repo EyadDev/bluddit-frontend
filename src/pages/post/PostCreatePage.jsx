@@ -9,6 +9,7 @@ import '../../styles/post-create.css'
 export default function PostCreatePage() {
   const [searchParams] = useSearchParams()
   const communityId = searchParams.get('communityId')
+  const [availableCommunities, setAvailableCommunities] = useState([])
   const [community, setCommunity] = useState(null)
   const [owner, setOwner] = useState(null)
 

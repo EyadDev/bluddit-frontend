@@ -1,4 +1,5 @@
 import { API_URL } from "./config";
+import { cachedRequest } from "./requestCache";
 
 export async function GetCommunities(sortBy, order, num){
     try{
@@ -23,7 +24,12 @@ export async function GetCommunities(sortBy, order, num){
     }
 }
 
-export async function GetCommunityData(id){
+export function GetCommunityData(id){
+    if (!id) return Promise.resolve(null);
+    return cachedRequest(`community:${id}`, () => loadCommunityData(id));
+}
+
+async function loadCommunityData(id){
     try{
         const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`);
         const data = await response.json();
@@ -119,8 +125,8 @@ export async function CreateCommunity(name, description, {
     bannerImage,
     profileImage,
 } = {}){
-    try{
         const token = sessionStorage.getItem("authToken");
+        if (!token) throw new Error("Log in to create a community.");
         const formData = new FormData();
         formData.append("name", name);
         if (description !== undefined && description !== null) formData.append("description", description);
@@ -135,13 +141,9 @@ export async function CreateCommunity(name, description, {
             body: formData,
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) throw new Error(data.message || `Community creation failed: ${response.status}`);
-
+        if (!data.community?.id) throw new Error("The server returned no community ID.");
         return data.community?.id;
-    }
-    catch(e){
-        console.log(e);
-    }
 }

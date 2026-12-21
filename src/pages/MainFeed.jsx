@@ -52,11 +52,13 @@ function getNextAdIndex() {
 }
 
 export default function MainFeed() {
-  const [adIndex] = useState(getNextAdIndex)
+  const isEmbedded = new URLSearchParams(window.location.search).get('embed') === '1'
+  const [adIndex] = useState(() => isEmbedded ? 0 : getNextAdIndex())
   const currentAd = ADS[adIndex]
 
   const [posts, setPosts] = useState([])
   const [sortBy, setSortBy] = useState('New')
+  const [limit, setLimit] = useState(25)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -67,7 +69,13 @@ export default function MainFeed() {
       setLoading(true)
       setError('')
 
-      const data = await GetPosts()
+      const sort = {
+        New: ['date', -1],
+        Old: ['date', 1],
+        Top: ['upvotes', -1],
+        Bottom: ['upvotes', 1],
+      }[sortBy]
+      const data = await GetPosts(sort[0], sort[1], limit)
 
       if (ignore) return
 
@@ -76,7 +84,7 @@ export default function MainFeed() {
       } else {
         // Handles either an array response or { result: [...] } / { posts: [...] }
         const list = Array.isArray(data) ? data : (data.result ?? data.posts ?? [])
-        setPosts(list)
+        setPosts(Array.isArray(list) ? list.filter((post) => post?.id) : [])
       }
 
       setLoading(false)
@@ -87,10 +95,11 @@ export default function MainFeed() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [sortBy, limit])
 
   function handleSortChange(event) {
     setSortBy(event.target.value)
+    setLimit(25)
   }
 
   // fixing eyaddev's mistake
@@ -147,16 +156,21 @@ export default function MainFeed() {
                 }
               />
             ))}
+            {posts.length >= limit && (
+              <button className="interactable button" type="button" onClick={() => setLimit((n) => n + 25)}>
+                Load more
+              </button>
+            )}
           </>
         )}
       </div>
 
-      <aside className="main-feed-rail" aria-label="Sponsored">
+      {!isEmbedded && <aside className="main-feed-rail" aria-label="Sponsored">
         <section className="rail-card rail-ad">
           <header className="rail-card__header rail-ad__header">
             <h2>Promoted · {currentAd.name}</h2>
             <a
-              href={currentAd.url}
+              href={currentAd.url === '/?embed=1' ? '/' : currentAd.url}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -172,7 +186,7 @@ export default function MainFeed() {
             loading="lazy"
           />
         </section>
-      </aside>
+      </aside>}
     </div>
   )
 }

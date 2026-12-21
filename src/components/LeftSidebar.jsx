@@ -1,30 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { GetCommunities } from '../api/CommunityAPI'
+import { GetCurrentUserId } from '../api/AuthAPI'
+import { GetUserData } from '../api/UserAPI'
 import '../styles/left-sidebar.css'
-
-function getLoggedInUserId() {
-  try {
-    const token = sessionStorage.getItem('authToken')
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const payload = JSON.parse(
-      atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '='))
-    )
-    const key = Object.keys(payload).find((name) => /nameidentifier|nameid/i.test(name))
-    return key ? payload[key] : ''
-  } catch {
-    return ''
-  }
-}
-
-function getJoinedCommunityIds() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('joinedCommunities') || '[]')
-    return Array.isArray(saved) ? saved.map(String) : []
-  } catch {
-    return []
-  }
-}
 
 export default function LeftSidebar() {
   const location = useLocation()
@@ -32,6 +11,15 @@ export default function LeftSidebar() {
 
   const [recentCommunities, setRecentCommunities] = useState([])
   const [communities, setCommunities] = useState([])
+  const [membershipVersion, setMembershipVersion] = useState(0)
+
+  useEffect(() => {
+    function handleMembershipChange() {
+      setMembershipVersion((version) => version + 1)
+    }
+    window.addEventListener('membership-changed', handleMembershipChange)
+    return () => window.removeEventListener('membership-changed', handleMembershipChange)
+  }, [])
 
   // RECENT: all recently visited communities (joined or not)
   useEffect(() => {
@@ -48,23 +36,23 @@ export default function LeftSidebar() {
     let ignore = false
 
     async function loadCommunities() {
-      const userId = getLoggedInUserId()
-      const joinedIds = getJoinedCommunityIds()
+      const userId = GetCurrentUserId()
+      if (!userId) {
+        if (!ignore) setCommunities([])
+        return
+      }
 
-      const data = await GetCommunities()
+      const [data, user] = await Promise.all([GetCommunities(), GetUserData(userId)])
       if (ignore || !data) return
 
       const list = Array.isArray(data)
         ? data
         : (data.result ?? data.communities ?? [])
 
-      const memberCommunities = list.filter((community) => {
-        if (community.isMember || community.joined) return true
-        if (userId && Array.isArray(community.members)) {
-          return community.members.some((m) => String(m?.id ?? m) === String(userId))
-        }
-        return joinedIds.includes(String(community.id))
-      })
+      const joinedIds = new Set((user?.communityMemberships ?? []).map((m) => String(m.communityId)))
+      const memberCommunities = Array.isArray(list)
+        ? list.filter((community) => community?.id && joinedIds.has(String(community.id)))
+        : []
 
       setCommunities(memberCommunities)
     }
@@ -74,7 +62,7 @@ export default function LeftSidebar() {
     return () => {
       ignore = true
     }
-  }, [location.pathname])
+  }, [location.pathname, membershipVersion])
 
   if (isAuthPage) {
     return null

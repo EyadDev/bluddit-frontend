@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import likeUnclicked from '../assets/like_unclicked.png'
 import likeClicked from '../assets/like_clicked.png'
 import commentIcon from '../assets/comment.png'
 import ContentActionButtons from './ContentActionButtons'
 import { CreateVote, DeleteVote, UpdateVote } from '../api/VoteAPI'
+import { GetPostSummary } from '../api/PostAPI'
 
 export default function PostActions({
   positiveVotes,
@@ -25,6 +26,10 @@ export default function PostActions({
   const [voteId, setVoteId] = useState(initialVoteId)
   const [isVoting, setIsVoting] = useState(false)
   const [voteError, setVoteError] = useState('')
+  const votingRef = useRef(false)
+  const [summary, setSummary] = useState('')
+  const [summaryError, setSummaryError] = useState('')
+  const [isSummarizing, setIsSummarizing] = useState(false)
   const totalVotes = positiveVotes - negativeVotes + vote - initialVote
   const votesAvailable = Number.isFinite(positiveVotes) && Number.isFinite(negativeVotes)
   const replyCountAvailable = Number.isFinite(replyCount)
@@ -35,10 +40,13 @@ export default function PostActions({
   }, [initialVote, initialVoteId])
 
   async function handleVote(nextVote) {
-    if (isVoting || isLoadingVote || itemType === 'comment') return
+    if (votingRef.current || isLoadingVote || itemType === 'comment') return
 
     const updatedVote = vote === nextVote ? 0 : nextVote
     setVoteError('')
+    const previousVote = vote
+    votingRef.current = true
+    setVote(updatedVote)
     setIsVoting(true)
 
     try {
@@ -58,11 +66,29 @@ export default function PostActions({
         setVoteId(createdVoteId)
       }
 
-      setVote(updatedVote)
     } catch (error) {
+      setVote(previousVote)
       setVoteError(error instanceof Error ? error.message : 'Could not save your vote.')
     } finally {
+      votingRef.current = false
       setIsVoting(false)
+    }
+  }
+
+  async function handleSummary() {
+    if (!entityId || isSummarizing) return
+    if (summary || summaryError) {
+      setSummary('')
+      setSummaryError('')
+      return
+    }
+    setIsSummarizing(true)
+    try {
+      setSummary(await GetPostSummary(entityId))
+    } catch (error) {
+      setSummaryError(error instanceof Error ? error.message : 'Could not summarize this post.')
+    } finally {
+      setIsSummarizing(false)
     }
   }
 
@@ -125,9 +151,14 @@ export default function PostActions({
           onDelete={onDelete}
           isDeleting={isDeleting}
           showClanker={showClanker}
+          onSummary={handleSummary}
+          isSummarizing={isSummarizing}
         />
       )}
       {voteError && <span className="post-actions__error" role="alert">{voteError}</span>}
+      {isSummarizing && <span role="status">Summarizing...</span>}
+      {summary && <p role="status">{summary}</p>}
+      {summaryError && <span role="alert">{summaryError}</span>}
     </div>
   )
 }

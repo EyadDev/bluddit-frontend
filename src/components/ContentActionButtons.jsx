@@ -10,6 +10,8 @@ export default function ContentActionButtons({
   onDelete,
   isDeleting = false,
   showClanker = false,
+  onSummary,
+  isSummarizing = false,
 }) {
   function stopCardNavigation(event) {
     event.stopPropagation()
@@ -52,7 +54,11 @@ export default function ContentActionButtons({
           type="button"
           aria-label="Ask Clanker"
           title="Ask Clanker"
-          onClick={stopCardNavigation}
+          disabled={isSummarizing}
+          onClick={(event) => {
+            stopCardNavigation(event)
+            onSummary?.()
+          }}
         >
           <img src={clankerIcon} alt="" />
         </button>
