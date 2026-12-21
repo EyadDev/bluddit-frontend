@@ -43,7 +43,7 @@ export default function LeftSidebar() {
     }
   }, [location.pathname])
 
-  // COMMUNITIES: only communities the user is part of
+  // only communities the user is part of
   useEffect(() => {
     let ignore = false
 
