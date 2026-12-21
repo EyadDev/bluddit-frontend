@@ -111,7 +111,8 @@ export default function PostCard({ post, onPostDeleted }) {
     const isCommunityOwner = Boolean(
       currentUserId && communityOwnerId && String(currentUserId) === String(communityOwnerId),
     )
-    const image = post.imageUrl ?? post.image
+    const image = post.imageUrl || post.image
+    const canEditPost = isPostAuthor && !image
     const imageAlt = post.imageAlt ?? post.title ?? 'Post image'
     const createdAt = post.creationDate ?? post.createdAt
     const displayDate = post.timeSincePosted ?? (
@@ -183,8 +184,9 @@ export default function PostCard({ post, onPostDeleted }) {
             replyCount={commentCount}
             itemType="post"
             entityId={post.id}
-            canEdit={isPostAuthor}
+            canEdit={canEditPost}
             canDelete={isPostAuthor || isCommunityOwner}
+            onEdit={() => navigate(`/post/${encodeURIComponent(post.id)}/edit`)}
             onDelete={handleDeletePost}
             isDeleting={isDeleting}
             initialVote={userVote}

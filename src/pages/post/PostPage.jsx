@@ -199,7 +199,7 @@ export default function PostPage() {
     })
   }
 
-  const imageURL = post?.imageURL ?? post?.imageUrl
+  const imageURL = post?.imageURL || post?.imageUrl
   const currentUserId = GetCurrentUserId()
   const isPostAuthor = Boolean(
     currentUserId && post?.authorId && currentUserId === String(post.authorId),
@@ -295,8 +295,9 @@ export default function PostPage() {
               replyCount={Array.isArray(comments) ? comments.length : null}
               itemType="post"
               entityId={post?.id}
-              canEdit={isPostAuthor}
+              canEdit={isPostAuthor && !imageURL}
               canDelete={isPostAuthor || isCommunityOwner}
+              onEdit={() => navigate(`/post/${encodeURIComponent(post.id)}/edit`)}
               onDelete={handleDeletePost}
               isDeleting={isDeletingPost}
               initialVote={post?.currentUserVote ?? 0}

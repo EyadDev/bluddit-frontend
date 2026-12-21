@@ -6,6 +6,7 @@ export default function ContentActionButtons({
   itemType,
   canEdit = false,
   canDelete = false,
+  onEdit,
   onDelete,
   isDeleting = false,
   showClanker = false,
@@ -22,7 +23,10 @@ export default function ContentActionButtons({
           type="button"
           aria-label={`Edit ${itemType}`}
           title={`Edit ${itemType}`}
-          onClick={stopCardNavigation}
+          onClick={(event) => {
+            stopCardNavigation(event)
+            onEdit?.()
+          }}
         >
           <img src={editIcon} alt="" />
         </button>

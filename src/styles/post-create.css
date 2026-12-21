@@ -148,6 +148,16 @@
   margin: 0;
 }
 
+.post-create-page__action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-create-page__action-buttons.is-editing {
+  margin-left: auto;
+}
+
 .post-create-page__sidebar {
   flex: 1;
   min-width: 280px;
