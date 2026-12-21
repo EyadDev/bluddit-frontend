@@ -186,7 +186,11 @@ export default function CommentCard({
       <div className="comment-card__content">
         <div className="comment-card__metadata">
           <div className="comment-card__author">
-          <UserAvatar alt={`${authorName} profile`} src={authorData?.profileImage ?? authorData?.profileImageUrl} profileId={authorId} />
+            <UserAvatar
+              alt={`${authorName} profile`}
+              src={authorData?.profileImage ?? authorData?.profileImageUrl}
+              profileId={authorId}
+            />
             {authorId ? (
               <Link
                 className="comment-card__author-link"
@@ -234,7 +238,6 @@ export default function CommentCard({
               replyCount={comment.replyCount ?? comment.replies?.length ?? 0}
               itemType="comment"
               entityId={comment.id}
-              postId={postId}
               canEdit={isCommentAuthor}
               canDelete={isCommentAuthor || isCommunityOwner}
               onEdit={startEditing}
