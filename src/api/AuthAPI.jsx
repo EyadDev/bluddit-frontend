@@ -17,3 +17,21 @@ export async function Login(username, password){
         console.log(e);
     }
 }
+
+export async function VerifyAuth(){
+    try{
+        const token = sessionStorage.getItem("authToken");
+        const response = await fetch(`${API_URL}/auth`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok) throw new Error(`Authentication verification failed: ${response.status}`);
+
+        return true;
+    }
+    catch(e){
+        console.log(e);
+        return false;
+    }
+}

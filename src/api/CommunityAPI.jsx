@@ -38,6 +38,28 @@ export async function GetCommunityData(id){
     }
 }
 
+export async function GetCommunityPosts(id, sortBy, order){
+    try{
+        const query = new URLSearchParams();
+
+        if (sortBy) query.append("sortBy", sortBy);
+        if (order !== undefined && order !== null) query.append("order", order);
+
+        const queryString = query.toString();
+        const url = `${API_URL}/communities/${encodeURIComponent(id)}/posts${queryString ? `?${queryString}` : ""}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get community posts: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
 export async function UpdateCommunity(id, name, description){
     try{
         const token = sessionStorage.getItem("authToken");

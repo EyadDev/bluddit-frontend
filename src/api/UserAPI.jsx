@@ -60,12 +60,39 @@ export async function GetUserPosts(id, num){
     }
 }
 
-export async function GetUserVotes(id){
+export async function GetUserVotes(id, num){
     try{
-        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}/votes`);
+        const query = new URLSearchParams();
+
+        if (num !== undefined && num !== null) query.append("num", num);
+
+        const queryString = query.toString();
+        const url = `${API_URL}/users/${encodeURIComponent(id)}/votes${queryString ? `?${queryString}` : ""}`;
+        const response = await fetch(url);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get user votes: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
+export async function GetUserComments(id, num){
+    try{
+        const query = new URLSearchParams();
+
+        if (num !== undefined && num !== null) query.append("num", num);
+
+        const queryString = query.toString();
+        const url = `${API_URL}/users/${encodeURIComponent(id)}/comments${queryString ? `?${queryString}` : ""}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get user comments: ${response.status}`);
 
         return data;
     }

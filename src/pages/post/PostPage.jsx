@@ -1,40 +1,151 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
 import CommunitySidebar from '../../components/CommunitySidebar'
 import PostActions from '../../components/PostActions'
+import CommentCard from '../../components/CommentCard'
 import DropDown from '../../components/DropDown'
 import TextField from '../../components/TextField'
+import UserAvatar from '../../components/UserAvatar'
+import { GetPostComments, GetPostData } from '../../api/PostAPI'
+import { GetCommunityData } from '../../api/CommunityAPI'
+import { GetUserData } from '../../api/UserAPI'
 import communityImage from '../../assets/Community.png'
 import '../../styles/post.css'
 
+function nestComments(comments) {
+  const commentsById = new Map(
+    comments.map((comment) => [comment.id, { ...comment, replies: [] }]),
+  )
+  const topLevelComments = []
+
+  for (const comment of commentsById.values()) {
+    const parent = commentsById.get(comment.parentId)
+    if (parent) {
+      parent.replies.push(comment)
+    } else {
+      topLevelComments.push(comment)
+    }
+  }
+
+  return topLevelComments
+}
+
 export default function PostPage() {
+  const { id } = useParams()
+  const [post, setPost] = useState(null)
+  const [community, setCommunity] = useState(null)
+  const [author, setAuthor] = useState(null)
+  const [owner, setOwner] = useState(null)
+  const [comments, setComments] = useState(null)
+  const [commentsLoading, setCommentsLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadPost() {
+      setCommentsLoading(true)
+      const post = await GetPostData(id)
+      const community = await GetCommunityData(post.communityId)
+      const author = await GetUserData(post.authorId)
+      const owner = await GetUserData(community.ownerId)
+      const comments = await GetPostComments(id, 'date', -1)
+
+      setPost(post)
+      setCommunity(community)
+      setAuthor(author)
+      setOwner(owner)
+      setComments(comments)
+      setCommentsLoading(false)
+    }
+
+    loadPost()
+  }, [id])
+
+  const imageURL = post?.imageURL ?? post?.imageUrl
+
   return (
     <main className="page-shell">
       <div className="post-page">
         <div className="post-page__layout">
           <article className="post-page__post">
             <header className="post-page__header">
-              <img
-                className="avatar post-page__community-icon"
-                src={communityImage}
-                alt=""
-                aria-hidden="true"
-              />
+              {community?.id ? (
+                <Link
+                  className="post-page__community-link"
+                  to={`/community/${encodeURIComponent(community.id)}`}
+                  aria-label={`View ${community.name}`}
+                >
+                  <img
+                    className="avatar post-page__community-icon"
+                    src={communityImage}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                </Link>
+              ) : (
+                <img
+                  className="avatar post-page__community-icon"
+                  src={communityImage}
+                  alt=""
+                  aria-hidden="true"
+                />
+              )}
               <div className="post-page__community-details">
                 <div className="post-page__community-line">
-                  <h2>---</h2>
-                  <time>---</time>
+                  <h2>
+                    {community?.id ? (
+                      <Link
+                        className="post-page__community-name"
+                        to={`/community/${encodeURIComponent(community.id)}`}
+                      >
+                        {community.name}
+                      </Link>
+                    ) : community?.name ?? '---'}
+                  </h2>
+                  <time dateTime={post?.creationDate}>
+                    {post?.timeSincePosted ?? (
+                      post?.creationDate
+                        ? new Date(post.creationDate).toLocaleDateString()
+                        : '---'
+                    )}
+                  </time>
                 </div>
-                <span className="post-page__author">---</span>
+                <div className="post-page__author">
+                  <UserAvatar
+                    alt={`${author?.username ?? 'Unknown user'} profile`}
+                    src={author?.profileImage}
+                    profileId={author?.id ?? post?.authorId}
+                  />
+                  {author?.id ? (
+                    <Link
+                      className="post-page__author-link"
+                      to={`/profile/${encodeURIComponent(author.id)}`}
+                    >
+                      {author.username}
+                    </Link>
+                  ) : (
+                    <span>{author?.username ?? '---'}</span>
+                  )}
+                </div>
               </div>
             </header>
 
-            <h1 className="post-page__title">---</h1>
+            <h1 className="post-page__title">{post?.title ?? '---'}</h1>
 
-            <div className="post-page__content">---</div>
+            {imageURL ? (
+              <img
+                className="post-page__image"
+                src={imageURL}
+                alt={post?.title ?? 'Post image'}
+              />
+            ) : (
+              <div className="post-page__content">
+                {post?.content ?? post?.body ?? '---'}
+              </div>
+            )}
 
             <PostActions
-              positiveVotes={null}
-              negativeVotes={null}
-              replyCount={null}
+              positiveVotes={post?.upvotes ?? null}
+              negativeVotes={post?.downvotes ?? null}
+              replyCount={Array.isArray(comments) ? comments.length : null}
               itemType="post"
               showClanker
             />
@@ -47,17 +158,25 @@ export default function PostPage() {
             </div>
 
             <section className="post-page__comments" aria-label="Comments">
-              <p>---</p>
+              {commentsLoading ? (
+                <p>Loading comments...</p>
+              ) : Array.isArray(comments) ? (
+                nestComments(comments).map((comment) => (
+                  <CommentCard key={comment.id} comment={comment} />
+                ))
+              ) : (
+                <p role="alert">Could not load comments.</p>
+              )}
             </section>
           </article>
 
           <aside className="post-page__sidebar">
             <CommunitySidebar
-              name="---"
-              description="---"
-              memberCount="---"
-              rules={[]}
-              ownerName="---"
+              name={community?.name ?? '---'}
+              description={community?.description ?? '---'}
+              memberCount={community?.memberCount ?? '---'}
+              rules={community?.rulesList}
+              ownerName={owner?.username ?? '---'}
             />
           </aside>
         </div>

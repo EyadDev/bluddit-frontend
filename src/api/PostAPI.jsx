@@ -72,6 +72,28 @@ export async function GetPostVotes(id){
     }
 }
 
+export async function GetPostComments(id, sortBy, order){
+    try{
+        const query = new URLSearchParams();
+
+        if (sortBy) query.append("sortBy", sortBy);
+        if (order !== undefined && order !== null) query.append("order", order);
+
+        const queryString = query.toString();
+        const url = `${API_URL}/posts/${encodeURIComponent(id)}/comments${queryString ? `?${queryString}` : ""}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get post comments: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
 export async function CreatePost(communityId, title, body){
     try{
         const token = sessionStorage.getItem("authToken");
