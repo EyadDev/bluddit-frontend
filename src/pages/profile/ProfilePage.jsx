@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { GetUserComments, GetUserData, GetUserPosts, GetUserVotes, GetUsers } from '../../api/UserAPI'
 import { GetPostData } from '../../api/PostAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
@@ -26,7 +26,6 @@ const EMPTY_MESSAGES = {
 
 export default function ProfilePage() {
   const { id: routeParam } = useParams()
-  const location = useLocation()
   const myUserId = GetCurrentUserId()
 
   const [activeTab, setActiveTab] = useState('overview')
@@ -34,7 +33,6 @@ export default function ProfilePage() {
   const [loadedUser, setUser] = useState(null)
   const [resolvedUserId, setResolvedUserId] = useState('')
   const [posts, setPosts] = useState([])
-  const [postsError, setPostsError] = useState('')
   const [visiblePosts, setVisiblePosts] = useState(25)
   const [votes, setVotes] = useState([])
   const [commentActivity, setCommentActivity] = useState(null)
@@ -54,7 +52,6 @@ export default function ProfilePage() {
     async function loadProfile() {
       setUser(null)
       setPosts([])
-      setPostsError('')
       setVisiblePosts(25)
       setVotes([])
       setCommentActivity(null)
@@ -101,14 +98,10 @@ export default function ProfilePage() {
         return
       }
 
-      GetUserVotes(actualId).then((votesData) => {
-        if (ignore) return
-        const rawVotes = Array.isArray(votesData)
-          ? votesData
-          : (votesData?.result ?? votesData?.votes ?? [])
-        setVotes(Array.isArray(rawVotes) ? rawVotes : [])
-      })
-      const postsData = await GetUserPosts(actualId)
+      const [postsData, votesData] = await Promise.all([
+        GetUserPosts(actualId),
+        GetUserVotes(actualId),
+      ])
 
       if (ignore) return
 
@@ -116,11 +109,15 @@ export default function ProfilePage() {
         ? postsData
         : (postsData?.result ?? postsData?.posts ?? [])
       const validPosts = Array.isArray(rawPosts) ? rawPosts.filter((post) => post?.id) : []
-      if (!postsData) setPostsError('Could not load posts. Please try again.')
+
+      const rawVotes = Array.isArray(votesData)
+        ? votesData
+        : (votesData?.result ?? votesData?.votes ?? [])
 
       setResolvedUserId(String(actualId))
       setUser(userData)
       setPosts(validPosts)
+      setVotes(Array.isArray(rawVotes) ? rawVotes : [])
       setLoading(false)
     }
 
@@ -129,7 +126,7 @@ export default function ProfilePage() {
     return () => {
       ignore = true
     }
-  }, [routeParam, myUserId, location.key])
+  }, [routeParam, myUserId])
 
   useEffect(() => {
     if (activeTab !== 'comments' || !resolvedUserId) return
@@ -223,7 +220,6 @@ export default function ProfilePage() {
     }
 
     if (activeTab === 'overview' || activeTab === 'posts') {
-      if (postsError) return <p className="profile-activity__empty" role="alert">{postsError}</p>
       if (posts.length === 0) {
         return <p className="profile-activity__empty">{EMPTY_MESSAGES[activeTab]}</p>
       }
@@ -231,7 +227,6 @@ export default function ProfilePage() {
         <PostCard
           key={post.id}
           post={post}
-          showBody
           onPostDeleted={(deletedId) =>
             setPosts((currentPosts) =>
               currentPosts.filter((currentPost) => String(currentPost.id) !== String(deletedId)),
@@ -253,7 +248,7 @@ export default function ProfilePage() {
       const ids = [...new Set(selected.filter((vote) => vote.postId).map((vote) => String(vote.postId)))]
       const available = ids.map((id) => votedPosts[id]).filter(Boolean)
       if (!available.length) return <p className="profile-activity__empty">No available posts to show.</p>
-      return available.slice(0, visiblePosts).map((post) => <PostCard key={post.id} post={post} showBody />)
+      return available.slice(0, visiblePosts).map((post) => <PostCard key={post.id} post={post} />)
     }
 
     if (activeTab === 'comments') {

@@ -9,7 +9,7 @@ import { GetCommunityData } from '../api/CommunityAPI'
 import { DeletePost } from '../api/PostAPI'
 import useUserRecord from '../hooks/useUserRecord'
 
-export default function PostCard({ post, onPostDeleted, showBody = false }) {
+export default function PostCard({ post, onPostDeleted }) {
   const navigate = useNavigate()
   const [authorData, setAuthorData] = useState(null)
   const [commentCount, setCommentCount] = useState(post.replyCount ?? null)
@@ -178,9 +178,6 @@ export default function PostCard({ post, onPostDeleted, showBody = false }) {
         </div>
 
         <h2 className="post-card__title">{post.title}</h2>
-        {showBody && (post.content || post.body) && (
-          <p className="post-card__body-preview">{post.content || post.body}</p>
-        )}
 
         <div className="post-card__actions">
           <PostActions

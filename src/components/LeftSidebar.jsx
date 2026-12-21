@@ -86,9 +86,6 @@ export default function LeftSidebar() {
         <Link to="/community/create" className="left-sidebar__item">
           + Start a community
         </Link>
-        <Link to="/post/create" className="left-sidebar__item">
-          + Create post
-        </Link>
       </nav>
 
       <div className="left-sidebar__section">
