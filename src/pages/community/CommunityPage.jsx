@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import CommunityBanner from '../../components/CommunityBanner'
 import CommunityAvatar from '../../components/CommunityAvatar'
 import CommunitySidebar from '../../components/CommunitySidebar'
 import DropDown from '../../components/DropDown'
 import Button from '../../components/Button'
 import { GetCommunityData } from '../../api/CommunityAPI';
+import { GetUserData } from '../../api/UserAPI';
 import '../../styles/community.css'
 
 export default function CommunityPage() {
   const { id } = useParams();
   const [community, setCommunity] = useState(null);
+  const [owner, setOwner] = useState(null);
 
   useEffect(() => {
     async function loadCommunity() {
       const community = await GetCommunityData(id);
+      const owner = await GetUserData(community.ownerId);
       setCommunity(community);
+      setOwner(owner);
     }
 
     loadCommunity();
@@ -23,6 +28,7 @@ export default function CommunityPage() {
   return (
     <main className="page-shell">
       <div className="community-page">
+        <CommunityBanner />
         <div className="community-layout">
           <div className="community-main-content">
             <div className="community-identity">
@@ -45,8 +51,8 @@ export default function CommunityPage() {
               name={community?.name ?? '---'}
               description={community?.description ?? '---'}
               memberCount="---"
-              rules={[]}
-              ownerName="---"
+              rules={community?.rulesList}
+              ownerName={owner?.username ?? '---'}
             />
           </div>
         </div>
