@@ -1,16 +1,21 @@
+// Login page - validates credentials and logs in through the auth API
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { Login } from '../../api/AuthAPI'
 import AuthCard from '../../components/AuthCard'
 import Button from '../../components/Button'
 import TextField from '../../components/TextField'
 
 export default function LoginPage() {
+  const navigate = useNavigate()
+  // Login form fields and feedback messages
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
 
-  function handleSubmit(event) {
+  // Validate the form, log in through the API, then open the main feed
+  async function handleSubmit(event) {
     event.preventDefault()
     setStatus('')
 
@@ -20,7 +25,18 @@ export default function LoginPage() {
     }
 
     setError('')
+    setStatus('Logging in...')
+    sessionStorage.removeItem('authToken')
+    await Login(username.trim(), password)
+
+    if (!sessionStorage.getItem('authToken')) {
+      setStatus('')
+      setError('Invalid username or password.')
+      return
+    }
+
     setStatus(`Logged in as ${username.trim()}.`)
+    navigate('/', { replace: true })
   }
 
   return (

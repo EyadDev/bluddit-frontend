@@ -1,5 +1,7 @@
+// Shared create/edit community form with rules editor and live preview
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { CreateCommunity, UpdateCommunity } from '../api/CommunityAPI'
 import Button from './Button'
 import MultiRowTextField from './MultiRowTextField'
 import TextField from './TextField'
@@ -117,8 +119,9 @@ function validate(form) {
   return errors
 }
 
-export default function CommunityForm({ mode = 'create', initialValues, cancelTo = '/' }) {
+export default function CommunityForm({ mode = 'create', communityId, initialValues, cancelTo = '/' }) {
   const isEdit = mode === 'edit'
+  const navigate = useNavigate()
   const [form, setForm] = useState(() => ({
     name: '',
     description: '',
@@ -221,7 +224,8 @@ export default function CommunityForm({ mode = 'create', initialValues, cancelTo
     setStatus('')
   }
 
-  function handleSubmit(event) {
+  // Send the community to the API and open its page when done
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validate(form)
 
@@ -232,7 +236,23 @@ export default function CommunityForm({ mode = 'create', initialValues, cancelTo
     }
 
     setErrors({})
-    setStatus(isEdit ? 'Community updated.' : 'Community created.')
+
+    if (isEdit) {
+      await UpdateCommunity(communityId, form.name.trim(), form.description.trim())
+      setStatus('Community updated.')
+      navigate(`/community/${encodeURIComponent(communityId)}`)
+      return
+    }
+
+    const newId = await CreateCommunity(form.name.trim(), form.description.trim())
+
+    if (!newId) {
+      setStatus('Could not create community.')
+      return
+    }
+
+    setStatus('Community created.')
+    navigate(`/community/${encodeURIComponent(newId)}`)
   }
 
   return (

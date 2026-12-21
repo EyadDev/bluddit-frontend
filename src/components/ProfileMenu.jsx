@@ -32,8 +32,10 @@ export default function ProfileMenu() {
     }
   }, [isOpen])
 
+  // Clear the login token before sending the user back to the login page
   function handleSignOut() {
     setIsOpen(false)
+    sessionStorage.removeItem('authToken')
     navigate('/login')
   }
 
