@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { GetPosts } from '../api/PostAPI'
+import PostCard from '../components/PostCard'
 import '../styles/main-feed.css'
 
 const ADS = [
@@ -28,16 +30,64 @@ export default function MainFeed() {
   const [adIndex] = useState(getNextAdIndex)
   const currentAd = ADS[adIndex]
 
+  const [posts, setPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadPosts() {
+      setLoading(true)
+      setError('')
+
+      const data = await GetPosts()
+
+      if (ignore) return
+
+      if (!data) {
+        setError('Could not load posts from the server.')
+      } else {
+        // Handles either an array response or { result: [...] } / { posts: [...] }
+        const list = Array.isArray(data) ? data : (data.result ?? data.posts ?? [])
+        setPosts(list)
+      }
+
+      setLoading(false)
+    }
+
+    loadPosts()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   return (
     <div className="page-shell main-feed-shell">
       <div className="main-feed">
-        <div className="main-feed__empty">
-          <h2>No posts to show yet</h2>
-          <p>---</p>
-          <Link to="/search" className="interactable button main-feed__empty-link">
-            Explore Communities
-          </Link>
-        </div>
+        {loading ? (
+          <div className="main-feed__empty">
+            <p>Loading posts...</p>
+          </div>
+        ) : error ? (
+          <div className="main-feed__empty">
+            <h2>{error}</h2>
+            <Link to="/search" className="interactable button main-feed__empty-link">
+              Explore Communities
+            </Link>
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="main-feed__empty">
+            <h2>No posts to show yet</h2>
+            <p>---</p>
+            <Link to="/search" className="interactable button main-feed__empty-link">
+              Explore Communities
+            </Link>
+          </div>
+        ) : (
+          posts.map((post) => <PostCard key={post.id} post={post} />)
+        )}
       </div>
 
       <aside className="main-feed-rail" aria-label="Sponsored">
