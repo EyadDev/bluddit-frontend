@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { GetUserData, GetUserPosts, GetUserVotes, SearchUsers } from '../../api/UserAPI'
+import { GetUserData, GetUserPosts, GetUserVotes, GetUsers } from '../../api/UserAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
 import Button from '../../components/Button'
 import PostCard from '../../components/PostCard'
@@ -74,7 +74,7 @@ export default function ProfilePage() {
       let actualId = userData?.id ?? target
 
       if (!userData && routeParam) {
-        const searchData = await SearchUsers(routeParam)
+        const searchData = await GetUsers()
         const list = Array.isArray(searchData)
           ? searchData
           : (searchData?.result ?? searchData?.users ?? [])
