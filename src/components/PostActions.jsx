@@ -84,15 +84,14 @@ export default function PostActions({
 
   async function handleSummary() {
     if (!entityId || isSummarizing) return
-    if (summary || summaryError) {
+    if (summary) {
       setSummary('')
-      setSummaryError('')
       return
     }
+    setSummaryError('')
     setIsSummarizing(true)
     try {
-      const result = await GetPostSummary(entityId)
-      setSummary(result.source === 'local' ? `Local summary: ${result.text}` : result.text)
+      setSummary(await GetPostSummary(entityId))
     } catch (error) {
       setSummaryError(error instanceof Error ? error.message : 'Could not summarize this post.')
     } finally {
@@ -178,7 +177,7 @@ export default function PostActions({
       )}
       {isSummarizing && <span role="status">Summarizing...</span>}
       {summary && <p role="status">{summary}</p>}
-      {summaryError && <span role="alert">{summaryError}</span>}
+      {summaryError && <span role="alert">{summaryError} {!GetCurrentUserId() && <Link to="/login">Log in</Link>}</span>}
     </div>
   )
 }

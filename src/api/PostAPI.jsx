@@ -1,4 +1,5 @@
 import { API_URL } from "./config";
+import { GetAuthToken, SignOut } from "./AuthAPI";
 
 export async function GetPosts(sortBy, order, num){
     try{
@@ -73,17 +74,26 @@ export async function GetPostVotes(id){
 }
 
 export async function GetPostSummary(id){
-        const token = sessionStorage.getItem("authToken");
-        if (!token) throw new Error("Log in to summarize this post.");
+        const token = GetAuthToken();
+        if (!token) {
+            const stored = sessionStorage.getItem("authToken");
+            if (stored) SignOut(stored);
+            throw new Error("Log in to summarize this post.");
+        }
         const response = await fetch(`${API_URL}/ai/posts/${encodeURIComponent(id)}/summary`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}` },
         });
+        if (response.status === 401) {
+            SignOut(token);
+            throw new Error("Your session expired. Log in to summarize this post.");
+        }
+        if (response.status === 502) throw new Error("Gemini is unavailable on the server. Please try again later.");
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) throw new Error(data.message || `Failed to summarize post: ${response.status}`);
-        if (!data.summary) throw new Error("The server returned no summary.");
-        return { text: data.summary, source: data.source };
+        if (typeof data.summary !== "string" || !data.summary.trim()) throw new Error("The server returned no summary.");
+        return data.summary;
 }
 
 export async function GetPostComments(id, sortBy, order){
