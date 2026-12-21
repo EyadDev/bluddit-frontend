@@ -140,16 +140,30 @@ export async function UpdateUser(userData, userId = GetCurrentUserId(), throwOnE
     if (!token || !userId) return null;
  
     try{
+        const username = userData.username?.trim() ?? "";
+        if (username.length < 3 || username.length > 30) throw new Error("Username must be 3 to 30 characters.");
+        if (userData.biography != null && userData.biography.length > 500) throw new Error("Biography must be 500 characters or fewer.");
+        if (userData.profileImage && userData.removeProfileImage) throw new Error("Choose either a profile image or removal.");
+        if (userData.isAdmin !== undefined) {
+            const actor = await GetUserData(GetCurrentUserId());
+            if (!actor?.isAdministrator) throw new Error("Only administrators can change administrator status.");
+        }
         const formData = new FormData();
-        formData.append("username", userData.username.trim());
-        formData.append("biography", userData.biography ?? "");
+        formData.append("username", username);
+        if (userData.biography !== undefined) formData.append("biography", userData.biography ?? "");
  
-        (userData.communityMemberships ?? []).forEach((membership, i) => {
-            formData.append(`communityMemberships[${i}].communityId`, membership.communityId);
-            formData.append(`communityMemberships[${i}].role`, membership.role);
-        });
+        if (Array.isArray(userData.communityMemberships)) {
+            if (userData.communityMemberships.length === 0) {
+                formData.append("clearCommunityMemberships", "true");
+            } else {
+                userData.communityMemberships.forEach((membership, i) => {
+                    formData.append(`communityMemberships[${i}].communityId`, membership.communityId);
+                    formData.append(`communityMemberships[${i}].role`, membership.role);
+                });
+            }
+        }
  
-        if (userData.isAdmin !== undefined) formData.append("isAdmin", userData.isAdmin);
+        if (userData.isAdmin !== undefined) formData.append("isAdmin", String(userData.isAdmin));
         if (userData.profileImage) formData.append("profileImage", userData.profileImage);
         if (userData.removeProfileImage) formData.append("removeProfileImage", "true");
  
