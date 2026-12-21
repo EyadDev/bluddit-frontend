@@ -32,6 +32,22 @@ function nestComments(comments) {
   return topLevelComments
 }
 
+function sortComments(comments, sort) {
+  return [...comments].sort((commentA, commentB) => {
+    if (sort === 'Top' || sort === 'Bottom') {
+      const upvotesA = Number(commentA.upvotes ?? commentA.positiveVotes ?? 0)
+      const upvotesB = Number(commentB.upvotes ?? commentB.positiveVotes ?? 0)
+      return sort === 'Top' ? upvotesB - upvotesA : upvotesA - upvotesB
+    }
+
+    const dateA = new Date(commentA.creationDate ?? commentA.createdAt).getTime()
+    const dateB = new Date(commentB.creationDate ?? commentB.createdAt).getTime()
+    const timestampA = Number.isNaN(dateA) ? 0 : dateA
+    const timestampB = Number.isNaN(dateB) ? 0 : dateB
+    return sort === 'New' ? timestampB - timestampA : timestampA - timestampB
+  })
+}
+
 function addUserVotesToComments(comments, userVotes) {
   if (!Array.isArray(comments)) return comments
 
@@ -53,6 +69,7 @@ export default function PostPage() {
   const [community, setCommunity] = useState(null)
   const [author, setAuthor] = useState(null)
   const [owner, setOwner] = useState(null)
+  const [commentSort, setCommentSort] = useState('New')
   const [comments, setComments] = useState(null)
   const [commentsLoading, setCommentsLoading] = useState(true)
   const [commentDraft, setCommentDraft] = useState('')
@@ -66,7 +83,7 @@ export default function PostPage() {
       const community = await GetCommunityData(post.communityId)
       const author = await GetUserData(post.authorId)
       const owner = await GetUserData(community.ownerId)
-      const comments = await GetPostComments(id, 'date', -1)
+      const comments = await GetPostComments(id)
       const currentUserId = GetCurrentUserId()
       const votes = currentUserId ? await GetUserVotes(currentUserId) : []
       const userVotes = Array.isArray(votes) ? votes : []
@@ -117,7 +134,7 @@ export default function PostPage() {
       }
 
       setCommentDraft('')
-      const refreshedComments = await GetPostComments(id, 'date', -1)
+      const refreshedComments = await GetPostComments(id)
       if (!Array.isArray(refreshedComments)) {
         setCommentError('Your comment was posted, but comments could not be refreshed.')
         return
@@ -238,7 +255,9 @@ export default function PostPage() {
             />
             <div className="post-page__controls">
               <DropDown
-                options={['Best', 'New', 'Old']}
+                options={['Top', 'Bottom', 'New', 'Old']}
+                value={commentSort}
+                onChange={(event) => setCommentSort(event.target.value)}
                 ariaLabel="Sort replies"
               />
               <TextField
@@ -255,7 +274,7 @@ export default function PostPage() {
               {commentsLoading ? (
                 <p>Loading comments...</p>
               ) : Array.isArray(comments) ? (
-                nestComments(comments).map((comment) => (
+                nestComments(sortComments(comments, commentSort)).map((comment) => (
                   <CommentCard
                     key={comment.id}
                     comment={comment}

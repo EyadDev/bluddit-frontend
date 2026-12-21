@@ -7,7 +7,8 @@ import PostCard from '../../components/PostCard'
 import DropDown from '../../components/DropDown'
 import Button from '../../components/Button'
 import { GetCommunityData, GetCommunityPosts } from '../../api/CommunityAPI';
-import { GetUserData } from '../../api/UserAPI';
+import { GetUserData, UpdateUser } from '../../api/UserAPI';
+import { GetCurrentUserId } from '../../api/AuthAPI';
 import '../../styles/community.css'
 import '../../styles/post.css'
 
@@ -25,10 +26,15 @@ export default function CommunityPage() {
   const [owner, setOwner] = useState(null);
   const [posts, setPosts] = useState(null);
   const [postSort, setPostSort] = useState('New');
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoadingCurrentUser, setIsLoadingCurrentUser] = useState(() => Boolean(GetCurrentUserId()));
+  const [isUpdatingMembership, setIsUpdatingMembership] = useState(false);
+  const [membershipError, setMembershipError] = useState('');
 
   useEffect(() => {
     async function loadCommunity() {
       const community = await GetCommunityData(id);
+      if (!community) return;
       const owner = await GetUserData(community.ownerId);
 
       setCommunity(community);
@@ -36,6 +42,32 @@ export default function CommunityPage() {
     }
 
     loadCommunity();
+  }, [id]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadCurrentUser() {
+      const userId = GetCurrentUserId();
+      if (!userId) {
+        setCurrentUser(null);
+        setIsLoadingCurrentUser(false);
+        return;
+      }
+
+      setIsLoadingCurrentUser(true);
+      const user = await GetUserData(userId);
+      if (ignore) return;
+
+      setCurrentUser(user);
+      setIsLoadingCurrentUser(false);
+    }
+
+    loadCurrentUser();
+
+    return () => {
+      ignore = true;
+    };
   }, [id]);
 
   useEffect(() => {
@@ -47,6 +79,64 @@ export default function CommunityPage() {
 
     loadPosts();
   }, [id, postSort]);
+
+  const currentUserId = GetCurrentUserId();
+  const communityMemberships = Array.isArray(currentUser?.communityMemberships)
+    ? currentUser.communityMemberships
+    : [];
+  const isJoined = communityMemberships.some(
+    (membership) => String(membership.communityId) === String(id),
+  );
+
+  async function handleToggleMembership() {
+    if (!currentUserId) {
+      navigate('/login');
+      return;
+    }
+    if (isUpdatingMembership || isLoadingCurrentUser || !currentUser || !community) return;
+
+    const nextMemberships = isJoined
+      ? communityMemberships.filter(
+          (membership) => String(membership.communityId) !== String(id),
+        )
+      : [...communityMemberships, { communityId: id, role: 0 }];
+
+    setMembershipError('');
+    setIsUpdatingMembership(true);
+
+    try {
+      const updatedUser = await UpdateUser({
+        username: currentUser.username,
+        biography: currentUser.biography ?? '',
+        communityMemberships: nextMemberships,
+      });
+
+      if (!updatedUser) {
+        setMembershipError('Could not update your community membership. Please try again.');
+        return;
+      }
+
+      const updatedUserData = typeof updatedUser === 'object' ? updatedUser : {};
+      setCurrentUser((user) => ({
+        ...user,
+        ...updatedUserData,
+        communityMemberships: Array.isArray(updatedUserData.communityMemberships)
+          ? updatedUserData.communityMemberships
+          : nextMemberships,
+      }));
+
+      const updatedCommunity = await GetCommunityData(id);
+      if (updatedCommunity) setCommunity(updatedCommunity);
+    } catch (error) {
+      setMembershipError(
+        error instanceof Error
+          ? error.message
+          : 'Could not update your community membership. Please try again.',
+      );
+    } finally {
+      setIsUpdatingMembership(false);
+    }
+  }
 
   return (
     <main className="page-shell">
@@ -61,7 +151,12 @@ export default function CommunityPage() {
               </div>
             </div>
             <div className="community-actions">
-              <Button text="Join" />
+              <Button
+                text={isUpdatingMembership ? 'Updating...' : isJoined ? 'Joined' : 'Join'}
+                type="button"
+                disabled={!community || isLoadingCurrentUser || isUpdatingMembership}
+                onClick={handleToggleMembership}
+              />
               <Button
                 text="Create Post"
                 type="button"
@@ -72,8 +167,8 @@ export default function CommunityPage() {
                 value={postSort}
                 onChange={(event) => setPostSort(event.target.value)}
               />
-              <DropDown options={['Last hour', 'Today', 'This Week', "This Month", "This Year", "All time"]} />
             </div>
+            {membershipError && <p role="alert">{membershipError}</p>}
             <section className="community-feed" aria-label="Community posts">
               {Array.isArray(posts) && posts.map((post) => (
                 <PostCard key={post.id} post={post} />
