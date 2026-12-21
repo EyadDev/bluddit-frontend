@@ -13,7 +13,7 @@ export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 
   const authorName = typeof comment.author === 'string'
     ? comment.author
     : comment.author?.username ?? authorData?.username ?? 'Unknown user'
-  const authorId = authorData?.id ?? comment.authorId ?? comment.author?.id ?? comment.author
+  const authorId = authorData?.id ?? comment.authorId ?? comment.author?.id
   const currentUserId = GetCurrentUserId()
   const isCommentAuthor = Boolean(
     currentUserId && comment.authorId && String(currentUserId) === String(comment.authorId),

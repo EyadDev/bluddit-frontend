@@ -22,6 +22,10 @@
 
 .avatar-preview {
   position: fixed;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
   max-width: min(90vw, 800px);
   max-height: 90vh;
   padding: 12px;
