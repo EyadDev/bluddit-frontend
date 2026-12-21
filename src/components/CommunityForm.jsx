@@ -1,5 +1,5 @@
 // Shared create/edit community form with live preview
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CreateCommunity, UpdateCommunity } from '../api/CommunityAPI'
 import Button from './Button'
@@ -41,6 +41,8 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [images, setImages] = useState({ banner: {}, profile: {} })
+  const [imageErrors, setImageErrors] = useState({})
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -69,6 +71,10 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
       navigate('/login')
       return
     }
+    if (Object.values(imageErrors).some(Boolean)) {
+      setStatus('Check the selected images before saving.')
+      return
+    }
 
     const nextErrors = validate(form)
 
@@ -85,6 +91,10 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
       if (isEdit) {
         const updated = await UpdateCommunity(communityId, form.name.trim(), form.description.trim(), {
           rulesList: form.rules.map(formatCommunityRule),
+          bannerImage: images.banner.file,
+          profileImage: images.profile.file,
+          removeBannerImage: images.banner.remove,
+          removeProfileImage: images.profile.remove,
         })
         if (!updated) {
           setStatus('Could not update community.')
@@ -97,6 +107,8 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
 
       const newId = await CreateCommunity(form.name.trim(), form.description.trim(), {
         rulesList: form.rules.map(formatCommunityRule),
+        bannerImage: images.banner.file,
+        profileImage: images.profile.file,
       })
 
       if (!newId) {
@@ -133,6 +145,22 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
                 <p className="community-form__section-description">
                   A name and description help people understand what your community is about.
                 </p>
+
+                <div className="community-form__images">
+                  {['banner', 'profile'].map((kind) => <CommunityImageField
+                    key={kind}
+                    kind={kind}
+                    initialUrl={initialValues?.[`${kind}ImageUrl`]}
+                    value={images[kind]}
+                    error={imageErrors[kind]}
+                    onChange={(value, error = '') => {
+                      setImages((current) => ({ ...current, [kind]: value }))
+                      setImageErrors((current) => ({ ...current, [kind]: error }))
+                      setStatus('')
+                    }}
+                    onError={(error) => setImageErrors((current) => ({ ...current, [kind]: error }))}
+                  />)}
+                </div>
 
                 <div className="community-form__field">
                   <div className="community-form__label-row">
@@ -275,4 +303,61 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
       </div>
     </main>
   )
+}
+
+function CommunityImageField({ kind, initialUrl, value, error, onChange, onError }) {
+  const input = useRef(null)
+  const objectUrl = useRef('')
+  const [preview, setPreview] = useState('')
+  const label = kind === 'banner' ? 'Banner image' : 'Profile picture'
+  const src = preview || (value.remove ? '' : initialUrl)
+
+  useEffect(() => () => {
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current)
+  }, [])
+
+  function clearPreview() {
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current)
+    objectUrl.current = ''
+    setPreview('')
+  }
+
+  function selectFile(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) {
+      onError('Choose a JPG, PNG, or WebP image up to 5 MB.')
+      return
+    }
+    clearPreview()
+    objectUrl.current = URL.createObjectURL(file)
+    setPreview(objectUrl.current)
+    onChange({ file, remove: false })
+  }
+
+  return <div className={`community-image-field community-image-field--${kind}`}>
+    <div className="community-image-field__preview">
+      {src ? <img src={src} alt={`${label} preview`} /> : <span>{kind === 'banner' ? 'Banner' : 'PFP'}</span>}
+    </div>
+    <div className="community-image-field__controls">
+      <strong>{label}</strong>
+      <small>JPG, PNG or WebP · up to 5 MB</small>
+      <div className="community-image-field__buttons">
+        <button type="button" onClick={() => input.current?.click()}>{src ? 'Change' : 'Upload'}</button>
+        {src && <button type="button" onClick={() => {
+          clearPreview()
+          onChange({ remove: Boolean(initialUrl) })
+        }}>Remove</button>}
+        {(value.file || value.remove) && <button type="button" onClick={() => {
+          clearPreview()
+          onChange({})
+        }}>Undo</button>}
+      </div>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={selectFile} />
+      {error && <p role="alert" className="community-form__error">{error}{' '}
+        <button type="button" onClick={() => onChange(value)}>Dismiss</button>
+      </p>}
+    </div>
+  </div>
 }

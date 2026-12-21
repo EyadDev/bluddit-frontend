@@ -56,6 +56,63 @@
   margin-top: 16px;
 }
 
+.community-form__images {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 24px;
+}
+
+.community-image-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  background: #0d1117;
+}
+
+.community-image-field__preview {
+  display: grid;
+  place-items: center;
+  flex: 0 0 112px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0077b6, #162c39);
+  color: #e6edf3;
+  font-size: 12px;
+}
+
+.community-image-field--profile .community-image-field__preview {
+  flex-basis: 64px;
+  border-radius: 50%;
+}
+
+.community-image-field__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.community-image-field__controls { min-width: 0; }
+.community-image-field__controls strong,
+.community-image-field__controls small { display: block; }
+.community-image-field__controls small { margin: 3px 0 8px; color: #8b949e; }
+.community-image-field__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.community-image-field__buttons button {
+  padding: 5px 12px;
+  border: 1px solid #484f58;
+  border-radius: 999px;
+  background: #21262d;
+  color: #e6edf3;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.community-image-field__buttons button:hover { border-color: #00baff; }
+.community-image-field__buttons button:focus-visible { outline: 2px solid #00baff; outline-offset: 2px; }
+
 .community-form__label-row {
   display: flex;
   align-items: baseline;

@@ -75,7 +75,6 @@ export async function UpdateCommunity(id, name, description, {
     removeProfileImage,
     rulesList,
 } = {}){
-    try{
         const token = sessionStorage.getItem("authToken");
         const formData = new FormData();
         if (name !== undefined && name !== null) formData.append("name", name);
@@ -104,10 +103,6 @@ export async function UpdateCommunity(id, name, description, {
 
         invalidateRequest(`community:${id}`);
         return data.community ?? data;
-    }
-    catch(e){
-        console.log(e);
-    }
 }
 
 export async function SetCommunityMembership(id, joined, userId) {

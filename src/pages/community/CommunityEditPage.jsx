@@ -40,6 +40,8 @@ export default function CommunityEditPage() {
         name: community.name || '',
         description: community.description || '',
         rules: community.rulesList || [],
+        bannerImageUrl: community.bannerImageUrl || '',
+        profileImageUrl: community.profileImageUrl || '',
       }}
       cancelTo={id ? `/community/${encodeURIComponent(id)}` : '/'}
     />
