@@ -136,7 +136,17 @@ export default function MainFeed() {
                 onChange={handleSortChange}
               />
             </div>
-            {sortedPosts.map((post) => <PostCard key={post.id} post={post} />)}
+            {sortedPosts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                onPostDeleted={(deletedId) =>
+                  setPosts((currentPosts) =>
+                    currentPosts.filter((currentPost) => String(currentPost.id) !== String(deletedId)),
+                  )
+                }
+              />
+            ))}
           </>
         )}
       </div>

@@ -5,9 +5,17 @@ import ThreadLine from './ThreadLine'
 import UserAvatar from './UserAvatar'
 import { GetUserData } from '../api/UserAPI'
 import { GetCurrentUserId } from '../api/AuthAPI'
+import { DeleteComment } from '../api/CommentAPI'
 
-export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 }) {
+export default function CommentCard({
+  comment,
+  communityOwnerId,
+  onCommentDeleted,
+  replyDepth = 0,
+}) {
   const [authorData, setAuthorData] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const hasReplies = Boolean(comment.replies?.length)
   const showThreadLine = replyDepth > 0 || hasReplies
   const authorName = typeof comment.author === 'string'
@@ -40,6 +48,26 @@ export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 
       ignore = true
     }
   }, [comment.authorId])
+
+  async function handleDeleteComment() {
+    if (isDeleting) return
+
+    setDeleteError('')
+    setIsDeleting(true)
+    try {
+      const deletedComment = await DeleteComment(comment.id)
+      if (!deletedComment) {
+        setDeleteError('Could not delete this comment. Please try again.')
+        return
+      }
+
+      onCommentDeleted?.(comment.id)
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Could not delete this comment.')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   return (
     <article
@@ -80,9 +108,12 @@ export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 
           entityId={comment.id}
           canEdit={isCommentAuthor}
           canDelete={isCommentAuthor || isCommunityOwner}
+          onDelete={handleDeleteComment}
+          isDeleting={isDeleting}
           initialVote={comment.currentUserVote ?? 0}
           initialVoteId={comment.currentUserVoteId}
         />
+        {deleteError && <p role="alert">{deleteError}</p>}
       </div>
 
       {hasReplies && (
@@ -92,6 +123,7 @@ export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 
               key={reply.id}
               comment={reply}
               communityOwnerId={communityOwnerId}
+              onCommentDeleted={onCommentDeleted}
               replyDepth={replyDepth + 1}
             />
           ))}

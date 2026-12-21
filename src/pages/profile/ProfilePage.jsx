@@ -132,7 +132,17 @@ export default function ProfilePage() {
       if (posts.length === 0) {
         return <p className="profile-activity__empty">{EMPTY_MESSAGES[activeTab]}</p>
       }
-      return posts.map((post) => <PostCard key={post.id} post={post} />)
+      return posts.map((post) => (
+        <PostCard
+          key={post.id}
+          post={post}
+          onPostDeleted={(deletedId) =>
+            setPosts((currentPosts) =>
+              currentPosts.filter((currentPost) => String(currentPost.id) !== String(deletedId)),
+            )
+          }
+        />
+      ))
     }
 
     if (activeTab === 'upvoted') {

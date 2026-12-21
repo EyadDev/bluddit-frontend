@@ -171,7 +171,17 @@ export default function CommunityPage() {
             {membershipError && <p role="alert">{membershipError}</p>}
             <section className="community-feed" aria-label="Community posts">
               {Array.isArray(posts) && posts.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onPostDeleted={(deletedId) =>
+                    setPosts((currentPosts) =>
+                      Array.isArray(currentPosts)
+                        ? currentPosts.filter((currentPost) => String(currentPost.id) !== String(deletedId))
+                        : currentPosts,
+                    )
+                  }
+                />
               ))}
             </section>
           </div>

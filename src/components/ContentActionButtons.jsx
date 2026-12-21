@@ -6,6 +6,8 @@ export default function ContentActionButtons({
   itemType,
   canEdit = false,
   canDelete = false,
+  onDelete,
+  isDeleting = false,
   showClanker = false,
 }) {
   function stopCardNavigation(event) {
@@ -29,9 +31,13 @@ export default function ContentActionButtons({
         <button
           className="interactable content-action-buttons__button"
           type="button"
+          disabled={isDeleting}
           aria-label={`Delete ${itemType}`}
           title={`Delete ${itemType}`}
-          onClick={stopCardNavigation}
+          onClick={(event) => {
+            stopCardNavigation(event)
+            onDelete?.()
+          }}
         >
           <img src={deleteIcon} alt="" />
         </button>
