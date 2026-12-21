@@ -35,8 +35,8 @@ function nestComments(comments) {
 function sortComments(comments, sort) {
   return [...comments].sort((commentA, commentB) => {
     if (sort === 'Top' || sort === 'Bottom') {
-      const upvotesA = Number(commentA.upvotes ?? commentA.positiveVotes ?? 0)
-      const upvotesB = Number(commentB.upvotes ?? commentB.positiveVotes ?? 0)
+      const upvotesA = Number(commentA.upvotes ?? commentA.positiveVotes ?? 0) - Number(commentA.downvotes ?? commentA.negativeVotes ?? 0)
+      const upvotesB = Number(commentB.upvotes ?? commentB.positiveVotes ?? 0) - Number(commentB.downvotes ?? commentB.negativeVotes ?? 0)
       return sort === 'Top' ? upvotesB - upvotesA : upvotesA - upvotesB
     }
 
@@ -80,15 +80,26 @@ export default function PostPage() {
   const [postDeleteError, setPostDeleteError] = useState('')
 
   useEffect(() => {
+    let ignore = false
     async function loadPost() {
       setCommentsLoading(true)
       const post = await GetPostData(id)
-      const community = await GetCommunityData(post.communityId)
-      const author = await GetUserData(post.authorId)
-      const owner = await GetUserData(community.ownerId)
-      const comments = await GetPostComments(id)
+      if (ignore) return
+      if (!post) {
+        setPost(null)
+        setComments(null)
+        setCommentsLoading(false)
+        return
+      }
       const currentUserId = GetCurrentUserId()
-      const votes = currentUserId ? await GetUserVotes(currentUserId) : []
+      const [community, author, comments, votes] = await Promise.all([
+        GetCommunityData(post.communityId),
+        GetUserData(post.authorId),
+        GetPostComments(id),
+        currentUserId ? GetUserVotes(currentUserId) : [],
+      ])
+      const owner = community?.ownerId ? await GetUserData(community.ownerId) : null
+      if (ignore) return
       const userVotes = Array.isArray(votes) ? votes : []
       const postVote = userVotes.find(
         (vote) => String(vote.postId) === String(post.id) && !vote.commentId,
@@ -107,6 +118,7 @@ export default function PostPage() {
     }
 
     loadPost()
+    return () => { ignore = true }
   }, [id])
 
   async function handleCommentKeyDown(event) {
@@ -207,6 +219,10 @@ export default function PostPage() {
   const isCommunityOwner = Boolean(
     currentUserId && community?.ownerId && currentUserId === String(community.ownerId),
   )
+
+  if (!commentsLoading && !post) {
+    return <p role="alert">Could not load this post.</p>
+  }
 
   return (
     <main className="page-shell">

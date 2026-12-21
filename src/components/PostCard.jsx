@@ -103,7 +103,7 @@ export default function PostCard({ post, onPostDeleted }) {
   const authorName = typeof post.author === 'string'
       ? post.author
       : post.author?.username ?? authorData?.username ?? 'Unknown user'
-    const authorId = authorData?.id ?? post.authorId ?? post.author?.id
+    const authorId = post.authorId ?? post.author?.id ?? authorData?.id
     const currentUserId = GetCurrentUserId()
     const isPostAuthor = Boolean(
       currentUserId && post.authorId && String(currentUserId) === String(post.authorId),

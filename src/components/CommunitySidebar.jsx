@@ -10,7 +10,7 @@ export default function CommunitySidebar({
   ownerId,
   ownerImage,
 }) {
-  const displayedRules = rules?.length ? rules : ['---']
+  const displayedRules = Array.isArray(rules) ? rules.filter(Boolean) : []
 
   return (
     <aside className="community-sidebar" aria-label={`${name} information`}>
@@ -22,7 +22,7 @@ export default function CommunitySidebar({
         </p>
       </section>
 
-      <section className="community-sidebar__section">
+      {displayedRules.length > 0 && <section className="community-sidebar__section">
         <h2>Community rules</h2>
         <ol className="community-sidebar__rules">
           {displayedRules.map((rule, index) => (
@@ -31,7 +31,7 @@ export default function CommunitySidebar({
             </li>
           ))}
         </ol>
-      </section>
+      </section>}
 
       <section className="community-sidebar__section community-sidebar__owner">
         <h2>Community owner</h2>

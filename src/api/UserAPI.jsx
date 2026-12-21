@@ -1,5 +1,6 @@
 import { API_URL } from "./config";
 import { GetCurrentUserId, Login } from "./AuthAPI";
+import { cachedRequest, invalidateRequest } from "./requestCache";
 
 export async function GetUsers(sortBy, order, num){
     try{
@@ -24,7 +25,12 @@ export async function GetUsers(sortBy, order, num){
     }
 }
 
-export async function GetUserData(id){
+export function GetUserData(id){
+    if (!id) return Promise.resolve(null);
+    return cachedRequest(`user:${id}`, () => loadUserData(id));
+}
+
+async function loadUserData(id){
     try{
         const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`);
         const data = await response.json();
@@ -60,7 +66,12 @@ export async function GetUserPosts(id, num){
     }
 }
 
-export async function GetUserVotes(id, num){
+export function GetUserVotes(id, num){
+    if (!id) return Promise.resolve([]);
+    return cachedRequest(`votes:${id}:${num ?? ''}`, () => loadUserVotes(id, num));
+}
+
+async function loadUserVotes(id, num){
     try{
         const query = new URLSearchParams();
 
@@ -139,7 +150,7 @@ export async function UpdateUser(userData, userId = GetCurrentUserId()){
         if (userData.profileImage) formData.append("profileImage", userData.profileImage);
         if (userData.removeProfileImage) formData.append("removeProfileImage", "true");
  
-        const response = await fetch(`https://localhost:7100/users/${userId}`, {
+        const response = await fetch(`${API_URL}/users/${encodeURIComponent(userId)}`, {
             method: "PUT",
             headers: { Authorization: `Bearer ${token}` },
             body: formData
@@ -147,6 +158,7 @@ export async function UpdateUser(userData, userId = GetCurrentUserId()){
  
         if (!response.ok) throw new Error(`Update failed (${response.status}): ${await response.text()}`);
  
+        invalidateRequest(`user:${userId}`);
         return await response.json();
     }
     catch(e){

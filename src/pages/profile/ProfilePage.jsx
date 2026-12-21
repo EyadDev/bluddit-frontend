@@ -40,6 +40,7 @@ export default function ProfilePage() {
   const [user, setUser] = useState(null)
   const [resolvedUserId, setResolvedUserId] = useState('')
   const [posts, setPosts] = useState([])
+  const [visiblePosts, setVisiblePosts] = useState(25)
   const [votes, setVotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -48,13 +49,21 @@ export default function ProfilePage() {
   const settingsPath = '/profile/settings?tab=profile'
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? 'Overview'
   const isOwnProfile = Boolean(
-    !routeParam || (resolvedUserId && String(resolvedUserId) === String(myUserId)),
+    !routeParam || routeParam === myUserId ||
+    (resolvedUserId === myUserId && user?.username === routeParam),
   )
 
   useEffect(() => {
     let ignore = false
 
     async function loadProfile() {
+      setUser(null)
+      setPosts([])
+      setVisiblePosts(25)
+      setVotes([])
+      setResolvedUserId('')
+      setActiveTab('overview')
+      setShareStatus('')
       const target = routeParam || myUserId
 
       if (!target) {
@@ -70,7 +79,7 @@ export default function ProfilePage() {
       setVotes([])
 
       // Try loading by ID first; if that fails and we have a route param, look it up by username
-      let userData = await GetUserData(target)
+      let userData = /^[a-f\d]{24}$/i.test(target) ? await GetUserData(target) : null
       let actualId = userData?.id ?? target
 
       if (!userData && routeParam) {
@@ -78,8 +87,8 @@ export default function ProfilePage() {
         const list = Array.isArray(searchData)
           ? searchData
           : (searchData?.result ?? searchData?.users ?? [])
-        const match = list.find(
-          (u) => String(u.username ?? '').toLowerCase() === String(routeParam).toLowerCase(),
+        const match = Array.isArray(list) && list.find(
+          (u) => u && String(u.username ?? '').toLowerCase() === String(routeParam).toLowerCase(),
         )
         if (match) {
           userData = match
@@ -105,7 +114,7 @@ export default function ProfilePage() {
       const rawPosts = Array.isArray(postsData)
         ? postsData
         : (postsData?.result ?? postsData?.posts ?? [])
-      const validPosts = rawPosts.filter((post) => post && post.id != null)
+      const validPosts = Array.isArray(rawPosts) ? rawPosts.filter((post) => post?.id) : []
 
       const rawVotes = Array.isArray(votesData)
         ? votesData
@@ -114,7 +123,7 @@ export default function ProfilePage() {
       setResolvedUserId(String(actualId))
       setUser(userData)
       setPosts(validPosts)
-      setVotes(rawVotes)
+      setVotes(Array.isArray(rawVotes) ? rawVotes : [])
       setLoading(false)
     }
 
@@ -160,7 +169,7 @@ export default function ProfilePage() {
       if (posts.length === 0) {
         return <p className="profile-activity__empty">{EMPTY_MESSAGES[activeTab]}</p>
       }
-      return posts.map((post) => (
+      return <>{posts.slice(0, visiblePosts).map((post) => (
         <PostCard
           key={post.id}
           post={post}
@@ -170,7 +179,13 @@ export default function ProfilePage() {
             )
           }
         />
-      ))
+      ))}
+        {posts.length > visiblePosts && (
+          <button className="interactable button" type="button" onClick={() => setVisiblePosts((n) => n + 25)}>
+            Load more
+          </button>
+        )}
+      </>
     }
 
     if (activeTab === 'upvoted') {

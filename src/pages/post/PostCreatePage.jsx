@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import Button from '../../components/Button'
 import CommunityAvatar from '../../components/CommunityAvatar'
 import CommunitySidebar from '../../components/CommunitySidebar'
 import ImageView from '../../components/ImageView'
 import MultiRowTextField from '../../components/MultiRowTextField'
 import TextField from '../../components/TextField'
-import { GetCommunityData } from '../../api/CommunityAPI'
+import { GetCommunities, GetCommunityData } from '../../api/CommunityAPI'
 import { GetUserData } from '../../api/UserAPI'
+import { GetCurrentUserId } from '../../api/AuthAPI'
 import { CreatePost } from '../../api/PostAPI'
 import '../../styles/community.css'
 import '../../styles/post-create.css'
@@ -15,8 +16,9 @@ import '../../styles/post-create.css'
 export default function PostCreatePage() {
   const [postType, setPostType] = useState('text')
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const communityId = searchParams.get('communityId')
+  const [availableCommunities, setAvailableCommunities] = useState([])
   const [community, setCommunity] = useState(null)
   const [owner, setOwner] = useState(null)
   const [title, setTitle] = useState('')
@@ -24,6 +26,22 @@ export default function PostCreatePage() {
   const [image, setImage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+    async function loadChoices() {
+      const userId = GetCurrentUserId()
+      if (communityId || !userId) return
+      const [user, communities] = await Promise.all([GetUserData(userId), GetCommunities()])
+      if (ignore) return
+      const memberships = new Set((user?.communityMemberships ?? []).map((m) => String(m.communityId)))
+      setAvailableCommunities(Array.isArray(communities)
+        ? communities.filter((c) => c?.id && memberships.has(String(c.id)))
+        : [])
+    }
+    loadChoices()
+    return () => { ignore = true }
+  }, [communityId])
 
   useEffect(() => {
     let ignore = false
@@ -82,7 +100,7 @@ export default function PostCreatePage() {
       const post = await CreatePost(
         communityId,
         title.trim(),
-        postType === 'text' ? body.trim() : 'e',
+        body.trim() || title.trim(),
         postType === 'image' ? image : undefined,
       )
 
@@ -105,8 +123,20 @@ export default function PostCreatePage() {
         <div className="post-create-page__layout">
           <form className="post-create-page__form" aria-label="Create post" onSubmit={handleSubmit}>
             <div className="post-create-page__community">
-              <CommunityAvatar src={community?.profileImageUrl} />
-              <h1>{community?.name ?? '---'}</h1>
+              {communityId ? (
+                <>
+                  <CommunityAvatar src={community?.profileImageUrl} />
+                  <h1>{community?.name ?? 'Loading community...'}</h1>
+                </>
+              ) : GetCurrentUserId() ? (
+                <label>
+                  Community
+                  <select value="" onChange={(event) => setSearchParams({ communityId: event.target.value })}>
+                    <option value="" disabled>Choose a community</option>
+                    {availableCommunities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </label>
+              ) : <Link to="/login">Log in to create a post</Link>}
             </div>
 
             <div className="post-create-page__fields">

@@ -5,7 +5,7 @@ import { CreateCommunity, UpdateCommunity } from '../api/CommunityAPI'
 import Button from './Button'
 import MultiRowTextField from './MultiRowTextField'
 import TextField from './TextField'
-import communityIcon from '../assets/Community.png'
+import { GetCurrentUserId } from '../api/AuthAPI'
 
 function validate(form) {
   const errors = {}
@@ -14,15 +14,11 @@ function validate(form) {
 
   if (!name) {
     errors.name = 'Community name is required.'
-  } else if (name.length < 3 || name.length > 21) {
-    errors.name = 'Community name must be between 3 and 21 characters.'
-  } else if (!/^[a-zA-Z0-9_]+$/.test(name)) {
-    errors.name = 'Use only letters, numbers, and underscores.'
+  } else if (name.length > 100) {
+    errors.name = 'Community name must be 100 characters or fewer.'
   }
 
-  if (!description) {
-    errors.description = 'Description is required.'
-  } else if (description.length > 500) {
+  if (description.length > 500) {
     errors.description = 'Description must be 500 characters or fewer.'
   }
 
@@ -33,9 +29,8 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
   const isEdit = mode === 'edit'
   const navigate = useNavigate()
   const [form, setForm] = useState(() => ({
-    name: '',
-    description: '',
-    ...(initialValues || {}),
+    name: initialValues?.name ?? '',
+    description: initialValues?.description ?? '',
   }))
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
@@ -55,6 +50,10 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
   async function handleSubmit(event) {
     event.preventDefault()
     if (isSubmitting) return
+    if (!GetCurrentUserId()) {
+      navigate('/login')
+      return
+    }
 
     const nextErrors = validate(form)
 
@@ -88,6 +87,8 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
 
       setStatus('Community created.')
       navigate(`/community/${encodeURIComponent(newId)}`)
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not save the community.')
     } finally {
       setIsSubmitting(false)
     }
@@ -119,7 +120,7 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
                     <label className="community-form__label" htmlFor="community-name">
                       Community name
                     </label>
-                    <span className="community-form__counter">{form.name.length}/21</span>
+                    <span className="community-form__counter">{form.name.length}/100</span>
                   </div>
                   <TextField
                     id="community-name"
@@ -127,19 +128,15 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
                     type="text"
                     name="name"
                     placeholder="communityname"
-                    maxLength={21}
+                    maxLength={100}
                     value={form.name}
                     onChange={handleChange}
                     aria-invalid={errors.name ? 'true' : undefined}
                     aria-describedby={errors.name ? 'community-name-error' : undefined}
                   />
-                  {errors.name ? (
+                  {errors.name && (
                     <p className="community-form__error" id="community-name-error" role="alert">
                       {errors.name}
-                    </p>
-                  ) : (
-                    <p className="community-form__hint">
-                      Letters, numbers, and underscores only.
                     </p>
                   )}
                 </div>
@@ -197,20 +194,6 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
               </div>
             </div>
 
-            <aside className="community-form__preview">
-              <p className="community-form__preview-label">Community preview</p>
-              <div className="community-preview">
-                <div className="community-preview__banner" aria-hidden="true" />
-                <img className="community-preview__icon" src={communityIcon} alt="" />
-                <div className="community-preview__body">
-                  <h2>b/{form.name.trim() || '---'}</h2>
-                  <p className="community-preview__meta">--- members</p>
-                  <p className="community-preview__description">
-                    {form.description.trim() || '---'}
-                  </p>
-                </div>
-              </div>
-            </aside>
           </div>
         </form>
       </div>
