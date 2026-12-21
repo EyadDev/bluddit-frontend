@@ -144,3 +144,23 @@
     min-width: 0;
   }
 }
+
+.community-sidebar__rule summary {
+  cursor: pointer;
+  color: #e6edf3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.community-sidebar__rule summary:focus-visible {
+  outline: 2px solid #00baff;
+  outline-offset: 3px;
+}
+
+.community-sidebar__rule p {
+  margin: 6px 0 0 20px;
+  color: #a8b3bf;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

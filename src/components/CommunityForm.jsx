@@ -6,6 +6,8 @@ import Button from './Button'
 import MultiRowTextField from './MultiRowTextField'
 import TextField from './TextField'
 import { GetCurrentUserId } from '../api/AuthAPI'
+import { formatCommunityRule, parseCommunityRule } from '../utils/communityRules'
+import '../styles/community-create.css'
 
 function validate(form) {
   const errors = {}
@@ -21,8 +23,8 @@ function validate(form) {
   if (description.length > 500) {
     errors.description = 'Description must be 500 characters or fewer.'
   }
-  if (form.rules.length > 20 || form.rules.some((rule) => !rule.trim() || rule.trim().length > 500)) {
-    errors.rules = 'Enter up to 20 non-empty rules of 500 characters each.'
+  if (form.rules.length > 20 || form.rules.some((rule) => !rule.title.trim() || formatCommunityRule(rule).length > 500)) {
+    errors.rules = 'Give each rule a title and keep its title and description within 500 characters.'
   }
 
   return errors
@@ -34,7 +36,7 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
   const [form, setForm] = useState(() => ({
     name: initialValues?.name ?? '',
     description: initialValues?.description ?? '',
-    rules: Array.isArray(initialValues?.rules) ? initialValues.rules : [],
+    rules: Array.isArray(initialValues?.rules) ? initialValues.rules.map(parseCommunityRule) : [],
   }))
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
@@ -47,6 +49,15 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
       [name]: value,
     }))
     setErrors((currentErrors) => ({ ...currentErrors, [name]: undefined }))
+    setStatus('')
+  }
+
+  function changeRule(index, field, value) {
+    setForm((current) => ({
+      ...current,
+      rules: current.rules.map((rule, i) => i === index ? { ...rule, [field]: value } : rule),
+    }))
+    setErrors((current) => ({ ...current, rules: undefined }))
     setStatus('')
   }
 
@@ -73,7 +84,7 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
     try {
       if (isEdit) {
         const updated = await UpdateCommunity(communityId, form.name.trim(), form.description.trim(), {
-          rulesList: form.rules.map((rule) => rule.trim()),
+          rulesList: form.rules.map(formatCommunityRule),
         })
         if (!updated) {
           setStatus('Could not update community.')
@@ -85,7 +96,7 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
       }
 
       const newId = await CreateCommunity(form.name.trim(), form.description.trim(), {
-        rulesList: form.rules.map((rule) => rule.trim()),
+        rulesList: form.rules.map(formatCommunityRule),
       })
 
       if (!newId) {
@@ -182,28 +193,62 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
                     </p>
                   )}
                 </div>
-                <div className="community-form__field">
-                  <h2>Community rules and guidelines</h2>
+                <div className="community-form__field community-rules">
+                  <div className="community-form__section-header">
+                    <div>
+                      <h2>Rules and guidelines</h2>
+                      <p className="community-form__section-description">
+                        Set expectations for members. Add a short rule and an optional explanation.
+                      </p>
+                    </div>
+                    <span className="community-form__section-count">{form.rules.length}/20</span>
+                  </div>
+                  {form.rules.length === 0 && (
+                    <p className="community-rules__empty">No rules yet.</p>
+                  )}
                   {form.rules.map((rule, index) => (
-                    <div key={index}>
-                      <label htmlFor={`community-rule-${index}`}>Rule {index + 1}</label>
-                      <TextField
-                        id={`community-rule-${index}`}
-                        value={rule}
-                        maxLength={500}
-                        onChange={(event) => setForm((current) => ({
-                          ...current, rules: current.rules.map((r, i) => i === index ? event.target.value : r),
-                        }))}
-                      />
-                      <button type="button" onClick={() => setForm((current) => ({
-                        ...current, rules: current.rules.filter((_, i) => i !== index),
-                      }))}>Remove</button>
+                    <div className="community-rule" key={index}>
+                      <div className="community-rule__header">
+                        <span className="community-rule__number">Rule {index + 1}</span>
+                        <button
+                          className="community-rule__remove"
+                          type="button"
+                          onClick={() => setForm((current) => ({
+                            ...current, rules: current.rules.filter((_, i) => i !== index),
+                          }))}
+                        >Remove</button>
+                      </div>
+                      <div className="community-rule__field">
+                        <label className="community-form__label" htmlFor={`rule-title-${index}`}>Rule title</label>
+                        <TextField
+                          id={`rule-title-${index}`}
+                          className="community-form__input"
+                          placeholder="e.g. Be respectful"
+                          maxLength={500}
+                          value={rule.title}
+                          onChange={(event) => changeRule(index, 'title', event.target.value)}
+                        />
+                      </div>
+                      <div className="community-rule__field">
+                        <label className="community-form__label" htmlFor={`rule-description-${index}`}>
+                          Description <span className="community-form__optional">Optional</span>
+                        </label>
+                        <MultiRowTextField
+                          id={`rule-description-${index}`}
+                          className="community-form__textarea community-rule__textarea"
+                          placeholder="Explain what this rule means"
+                          rows={2}
+                          maxLength={Math.max(0, 499 - rule.title.trim().length)}
+                          value={rule.description}
+                          onChange={(event) => changeRule(index, 'description', event.target.value)}
+                        />
+                      </div>
                     </div>
                   ))}
-                  <button type="button" disabled={form.rules.length >= 20} onClick={() =>
-                    setForm((current) => ({ ...current, rules: [...current.rules, ''] }))
-                  }>Add rule</button>
-                  {errors.rules && <p role="alert">{errors.rules}</p>}
+                  <button className="community-rules__add" type="button" disabled={form.rules.length >= 20} onClick={() =>
+                    setForm((current) => ({ ...current, rules: [...current.rules, { title: '', description: '' }] }))
+                  }>+ Add rule</button>
+                  {errors.rules && <p className="community-form__error" role="alert">{errors.rules}</p>}
                 </div>
               </section>
 

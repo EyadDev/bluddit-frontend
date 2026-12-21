@@ -596,3 +596,36 @@
     padding: 16px;
   }
 }
+/* Rule editor fields */
+.community-form__section .community-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.community-rules .community-form__section-header,
+.community-rules .community-form__section-description {
+  margin-bottom: 0;
+}
+
+.community-rule__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.community-rule__field .community-form__input,
+.community-rule__field .community-form__textarea {
+  border: 1px solid #484f58;
+  background-color: #161b22;
+  color: #e6edf3;
+  border-radius: 8px;
+}
+
+.community-rule__field .community-form__textarea {
+  min-height: 64px;
+}
+
+.community-rules__add {
+  margin-top: 0;
+}
