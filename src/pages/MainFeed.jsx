@@ -52,7 +52,8 @@ function getNextAdIndex() {
 }
 
 export default function MainFeed() {
-  const [adIndex] = useState(getNextAdIndex)
+  const isEmbedded = new URLSearchParams(window.location.search).get('embed') === '1'
+  const [adIndex] = useState(() => isEmbedded ? 0 : getNextAdIndex())
   const currentAd = ADS[adIndex]
 
   const [posts, setPosts] = useState([])
@@ -164,12 +165,12 @@ export default function MainFeed() {
         )}
       </div>
 
-      <aside className="main-feed-rail" aria-label="Sponsored">
+      {!isEmbedded && <aside className="main-feed-rail" aria-label="Sponsored">
         <section className="rail-card rail-ad">
           <header className="rail-card__header rail-ad__header">
             <h2>Promoted · {currentAd.name}</h2>
             <a
-              href={currentAd.url}
+              href={currentAd.url === '/?embed=1' ? '/' : currentAd.url}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -177,15 +178,15 @@ export default function MainFeed() {
             </a>
           </header>
 
-          <a
-            href={currentAd.url === '/?embed=1' ? '/' : currentAd.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Visit {currentAd.name}
-          </a>
+          <iframe
+            key={currentAd.url}
+            src={currentAd.url}
+            title={`${currentAd.name} Advertisement`}
+            className="rail-ad__iframe"
+            loading="lazy"
+          />
         </section>
-      </aside>
+      </aside>}
     </div>
   )
 }
