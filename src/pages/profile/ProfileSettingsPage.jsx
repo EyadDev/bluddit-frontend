@@ -1,6 +1,8 @@
-import { useState } from 'react'
+// Profile settings page - edits account, profile, and viewing preferences
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import useProfileAssets, { setProfileAsset } from '../../hooks/useProfileAssets'
+import { ChangeUserPassword, GetUserData, UpdateUser } from '../../api/UserAPI'
 import Button from '../../components/Button'
 import MultiRowTextField from '../../components/MultiRowTextField'
 import TextField from '../../components/TextField'
@@ -16,10 +18,24 @@ const initialForm = {
   username: '',
   displayName: '',
   about: '',
+  currentPassword: '',
   password: '',
   confirmPassword: '',
   autoplay: false,
   emailUpdates: false,
+}
+
+// Read the logged-in user's ID from the JWT stored in sessionStorage
+function getUserId() {
+  try {
+    const token = sessionStorage.getItem('authToken')
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=')))
+    const key = Object.keys(payload).find((name) => /nameidentifier|nameid/i.test(name))
+    return key ? payload[key] : ''
+  } catch {
+    return ''
+  }
 }
 
 const IMAGE_LIMITS = {
@@ -97,7 +113,11 @@ function validate(tab, form) {
       errors.email = 'Enter a valid email address.'
     }
 
-    if (form.password || form.confirmPassword) {
+    if (form.currentPassword || form.password || form.confirmPassword) {
+      if (!form.currentPassword) {
+        errors.currentPassword = 'Enter your current password.'
+      }
+
       if (!form.password) {
         errors.password = 'Enter a new password.'
       } else if (form.password.length < 8) {
@@ -134,7 +154,35 @@ export default function ProfileSettingsPage() {
   const [status, setStatus] = useState('')
   const [imageStatus, setImageStatus] = useState('')
   const [imageError, setImageError] = useState('')
+  const [userId, setUserId] = useState('')
   const { avatar, banner } = useProfileAssets()
+
+  // Load the logged-in user's username and bio into the settings form
+  useEffect(() => {
+    let ignore = false
+
+    async function loadUser() {
+      const id = getUserId()
+      if (!id) return
+
+      setUserId(id)
+      const user = await GetUserData(id)
+
+      if (ignore || !user) return
+
+      setForm((currentForm) => ({
+        ...currentForm,
+        username: user.username || '',
+        about: user.biography || '',
+      }))
+    }
+
+    loadUser()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target
@@ -192,7 +240,8 @@ export default function ProfileSettingsPage() {
     setImageStatus(`${IMAGE_LIMITS[kind].label} removed.`)
   }
 
-  function handleSubmit(event) {
+  // Save profile details or a password change through the user API
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validate(activeTab, form)
 
@@ -203,8 +252,34 @@ export default function ProfileSettingsPage() {
     }
 
     setErrors({})
+    let saved = true
+
+    if (activeTab === 'profile') {
+      if (!userId) {
+        setStatus('Log in to save your profile settings.')
+        return
+      }
+
+      const data = await UpdateUser(userId, form.username.trim(), form.about.trim())
+      saved = Boolean(data)
+    } else if (activeTab === 'account' && form.password) {
+      if (!userId) {
+        setStatus('Log in to change your password.')
+        return
+      }
+
+      const data = await ChangeUserPassword(userId, form.currentPassword, form.password)
+      saved = Boolean(data)
+    }
+
+    if (!saved) {
+      setStatus('Could not save changes.')
+      return
+    }
+
     setForm((currentForm) => ({
       ...currentForm,
+      currentPassword: '',
       password: '',
       confirmPassword: '',
     }))
@@ -281,10 +356,33 @@ export default function ProfileSettingsPage() {
 
                   <SettingsRow
                     label="Password"
-                    description="Leave both fields blank to keep your current password."
-                    controlId="settings-password"
+                    description="Leave all fields blank to keep your current password."
+                    controlId="settings-current-password"
                   >
                     <div className="settings-field-stack">
+                      <TextField
+                        id="settings-current-password"
+                        className="settings-input"
+                        type="password"
+                        name="currentPassword"
+                        placeholder="Current password"
+                        autoComplete="current-password"
+                        value={form.currentPassword}
+                        onChange={handleChange}
+                        aria-invalid={errors.currentPassword ? 'true' : undefined}
+                        aria-describedby={
+                          errors.currentPassword ? 'settings-current-password-error' : undefined
+                        }
+                      />
+                      {errors.currentPassword && (
+                        <p
+                          className="settings-error"
+                          id="settings-current-password-error"
+                          role="alert"
+                        >
+                          {errors.currentPassword}
+                        </p>
+                      )}
                       <TextField
                         id="settings-password"
                         className="settings-input"
