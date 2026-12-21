@@ -166,3 +166,159 @@
 .post-create-page__sidebar .community-sidebar {
   margin-top: 0;
 }
+
+/* Post composer */
+.post-create-page,
+.post-create-page * {
+  box-sizing: border-box;
+}
+
+.post-create-page {
+  width: min(1020px, calc(100% - 32px));
+  margin: 28px auto;
+  color: #e6edf3;
+}
+
+.post-create-page .page-shell { display: block; }
+.post-create-page .post-create-page { width: 100%; margin: 0; }
+.post-create-page__title { margin: 0 0 20px; font-size: 28px; font-weight: 700; }
+
+.post-community-picker { position: relative; width: fit-content; max-width: 100%; margin-bottom: 20px; z-index: 2; }
+.post-community-picker__trigger,
+.post-community-picker__menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e6edf3;
+  font: inherit;
+  cursor: pointer;
+}
+.post-community-picker__trigger {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #48515b;
+  border-radius: 999px;
+  background: #212830;
+  font-weight: 600;
+}
+.post-community-picker__trigger:hover { background: #303942; }
+.post-community-picker .community-avatar {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.post-community-picker__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(320px, 85vw);
+  padding: 10px;
+  border: 1px solid #3d4650;
+  border-radius: 16px;
+  background: #1a2229;
+  box-shadow: 0 8px 24px #0007;
+}
+.post-community-picker__menu input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #48515b;
+  border-radius: 999px;
+  background: #10171c;
+  color: #e6edf3;
+  font: inherit;
+}
+.post-community-picker__options { max-height: 260px; overflow-y: auto; margin-top: 6px; }
+.post-community-picker__menu button {
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+}
+.post-community-picker__menu button:hover { background: #303942; }
+.post-community-picker__menu p { padding: 10px; color: #a7b2bd; }
+
+.post-create-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  align-items: start;
+  gap: 24px;
+}
+.post-create-page__form { padding: 0; min-width: 0; }
+.post-create-page__type-controls {
+  gap: 0;
+  border-bottom: 1px solid #39434d;
+  margin-bottom: 16px;
+}
+.post-create-page__type-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #aab5bf;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.post-create-page__type-controls button.is-active { color: #e6edf3; border-bottom-color: #00baff; }
+.post-create-page__type-controls svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.post-create-page__fields { gap: 14px; }
+.post-create-page__title-field {
+  position: relative;
+  display: block;
+}
+.post-create-page__title-field span {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8b949e;
+  font-size: 12px;
+  pointer-events: none;
+}
+.post-create-page__fields .textfield {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #3d4650;
+  border-radius: 16px;
+  background: #1a2229;
+  color: #e6edf3;
+  font: inherit;
+}
+.post-create-page__title-field .textfield { padding-right: 76px; font-size: 18px; font-weight: 600; }
+.post-create-page__fields .multirow-textfield { min-height: 200px; }
+.post-create-page__fields .textfield:focus,
+.post-community-picker__menu input:focus { outline: 2px solid #00baff; outline-offset: 1px; }
+.post-create-page__fields .textfield::placeholder { color: #8b949e; }
+.post-create-page__actions { justify-content: flex-end; margin-top: 18px; }
+.post-create-page__actions .button {
+  min-height: 38px;
+  padding: 0 22px;
+  border: 1px solid #00baff;
+  border-radius: 999px;
+  background: #00baff;
+  color: #07141b;
+  font-weight: 700;
+}
+.post-create-page__actions .button:disabled { opacity: .5; cursor: not-allowed; }
+.post-create-page__sidebar { min-width: 0; }
+.post-create-page__help {
+  padding: 18px;
+  border: 1px solid #303b45;
+  border-radius: 16px;
+  background: #1a2229;
+}
+.post-create-page__help h2 { margin: 0 0 10px; font-size: 16px; }
+.post-create-page__help p { color: #aab5bf; font-size: 14px; line-height: 1.5; margin: 8px 0; }
+@media (max-width: 850px) {
+  .post-create-page__layout { grid-template-columns: minmax(0, 1fr); }
+}

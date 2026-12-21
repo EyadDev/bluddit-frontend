@@ -72,7 +72,7 @@ export default function PostForm({
       const createdPost = await CreatePost(
         communityId,
         title.trim(),
-        postType === 'text' ? body.trim() : 'e',
+        postType === 'text' ? body.trim() : null,
         postType === 'image' ? image : undefined,
       )
 
@@ -90,29 +90,43 @@ export default function PostForm({
   }
 
   return (
-    <main className="page-shell">
+    <div className="page-shell">
       <div className="post-create-page">
         <div className="post-create-page__layout">
           <form className="post-create-page__form" aria-label={isEdit ? 'Edit post' : 'Create post'} onSubmit={handleSubmit}>
-            <div className="post-create-page__community">
+            {isEdit && <div className="post-create-page__community">
               <CommunityAvatar src={community?.profileImageUrl} />
               <h1>{community?.name ?? '---'}</h1>
-            </div>
+            </div>}
+
+            {!isEdit && <div className="post-create-page__type-controls" role="group" aria-label="Post type">
+              <button type="button" className={postType === 'text' ? 'is-active' : ''}
+                aria-pressed={postType === 'text'} onClick={() => { setPostType('text'); setImage(null) }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M12 5v15M8 20h8" /></svg> Text
+              </button>
+              <button type="button" className={postType === 'image' ? 'is-active' : ''}
+                aria-pressed={postType === 'image'} onClick={() => setPostType('image')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8" cy="9" r="1.5" /><path d="m4 17 5-5 4 4 3-3 5 5" /></svg> Image
+              </button>
+            </div>}
 
             <div className="post-create-page__fields">
-              <TextField
-                placeholder="Post title"
+              <label className="post-create-page__title-field">
+                <TextField
+                placeholder="Title"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={300}
                 required
                 readOnly={isEdit}
-              />
+                />
+                <span>{title.length}/300</span>
+              </label>
               {postType === 'image' ? (
                 <ImageView onFileChange={setImage} />
               ) : (
                 <MultiRowTextField
-                  placeholder="Write your post..."
+                  placeholder="Body text"
                   value={body}
                   onChange={(event) => setBody(event.target.value)}
                   maxLength={40000}
@@ -123,29 +137,6 @@ export default function PostForm({
             </div>
 
             <div className="post-create-page__actions">
-              {!isEdit && (
-                <div className="post-create-page__type-controls" role="group" aria-label="Post type">
-                  <button
-                    className={`interactable button post-create-page__type-button${postType === 'text' ? ' is-active' : ''}`}
-                    type="button"
-                    aria-pressed={postType === 'text'}
-                    onClick={() => {
-                      setPostType('text')
-                      setImage(null)
-                    }}
-                  >
-                    Text
-                  </button>
-                  <button
-                    className={`interactable button post-create-page__type-button${postType === 'image' ? ' is-active' : ''}`}
-                    type="button"
-                    aria-pressed={postType === 'image'}
-                    onClick={() => setPostType('image')}
-                  >
-                    Image
-                  </button>
-                </div>
-              )}
               <div className={`post-create-page__action-buttons${isEdit ? ' is-editing' : ''}`}>
                 {isEdit ? (
                   <>
@@ -158,7 +149,7 @@ export default function PostForm({
                   </>
                 ) : (
                   <Button
-                    text={isSubmitting ? 'Adding...' : 'Add Post'}
+                    text={isSubmitting ? 'Posting...' : 'Post'}
                     type="submit"
                     disabled={isSubmitting || !community}
                   />
@@ -168,7 +159,7 @@ export default function PostForm({
           </form>
 
           <aside className="post-create-page__sidebar">
-            <CommunitySidebar
+            {community ? <CommunitySidebar
               name={community?.name ?? '---'}
               description={community?.description ?? '---'}
               memberCount={community?.memberCount ?? '---'}
@@ -176,10 +167,14 @@ export default function PostForm({
               ownerName={owner?.username ?? '---'}
               ownerId={ownerId ?? owner?.id ?? community?.ownerId}
               ownerImage={ownerImage ?? owner?.profileImage ?? owner?.profileImageUrl}
-            />
+            /> : <section className="post-create-page__help">
+              <h2>Posting to Bluddit</h2>
+              <p>Choose a community to see its rules before posting.</p>
+              <p>Use a clear title and keep your post relevant to the community.</p>
+            </section>}
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
