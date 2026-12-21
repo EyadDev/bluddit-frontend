@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { GetCommunities } from '../../api/CommunityAPI'
+import { GetUsers } from '../../api/UserAPI'
 import CommunityAvatar from '../../components/CommunityAvatar'
 import '../../styles/community.css'
 import '../../styles/search.css'
@@ -7,6 +10,49 @@ export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
   const activeTab = searchParams.get('tab') || 'all'
+
+  const [communities, setCommunities] = useState([])
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadSearchData() {
+      setLoading(true)
+      setError('')
+
+      const [communitiesData, usersData] = await Promise.all([
+        GetCommunities(),
+        GetUsers(),
+      ])
+
+      if (ignore) return
+
+      if (!communitiesData && !usersData) {
+        setError('Could not load communities or users from the server.')
+      } else {
+        const communityList = Array.isArray(communitiesData)
+          ? communitiesData
+          : (communitiesData?.result ?? communitiesData?.communities ?? [])
+        const userList = Array.isArray(usersData)
+          ? usersData
+          : (usersData?.result ?? usersData?.users ?? [])
+
+        setCommunities(communityList)
+        setUsers(userList)
+      }
+
+      setLoading(false)
+    }
+
+    loadSearchData()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   function handleTabChange(nextTab) {
     const nextParams = {}
@@ -28,8 +74,21 @@ export default function SearchPage() {
 
   const normalized = query.trim().toLowerCase()
 
-  const matchingCommunities = []
-  const matchingUsers = []
+  const matchingCommunities = normalized
+    ? communities.filter(
+        (c) =>
+          c.name?.toLowerCase().includes(normalized) ||
+          c.description?.toLowerCase().includes(normalized)
+      )
+    : communities
+
+  const matchingUsers = normalized
+    ? users.filter(
+        (u) =>
+          u.username?.toLowerCase().includes(normalized) ||
+          (u.bio || u.biography)?.toLowerCase().includes(normalized)
+      )
+    : users
 
   return (
     <div className="page-shell search-page">
@@ -60,7 +119,10 @@ export default function SearchPage() {
           </div>
         </div>
 
-        {(activeTab === 'all' || activeTab === 'communities') && (
+        {loading && <p className="search-page__empty">Loading...</p>}
+        {!loading && error && <p className="search-page__empty">{error}</p>}
+
+        {!loading && !error && (activeTab === 'all' || activeTab === 'communities') && (
           <section className="search-page__section" aria-label="Communities">
             <h2 className="search-page__section-title">
               {normalized ? `Communities matching "${query}"` : 'Explore Communities'}
@@ -81,7 +143,9 @@ export default function SearchPage() {
                     <div className="search-community-card__info">
                       <h3>b/{community.name}</h3>
                       <p>{community.description}</p>
-                      <span>{community.members} members</span>
+                      {community.members !== undefined && (
+                        <span>{community.members} members</span>
+                      )}
                     </div>
                   </Link>
                 ))}
@@ -90,7 +154,7 @@ export default function SearchPage() {
           </section>
         )}
 
-        {(activeTab === 'all' || activeTab === 'users') && (
+        {!loading && !error && (activeTab === 'all' || activeTab === 'users') && (
           <section className="search-page__section" aria-label="Users">
             <h2 className="search-page__section-title">
               {normalized ? `Users matching "${query}"` : 'Explore Users'}
@@ -100,19 +164,22 @@ export default function SearchPage() {
               <p className="search-page__empty">No matching users found.</p>
             ) : (
               <div className="search-page__communities">
-                {matchingUsers.map((user) => (
-                  <Link
-                    key={user.id}
-                    to={`/profile/${user.id}`}
-                    className="search-community-card"
-                  >
-                    <CommunityAvatar />
-                    <div className="search-community-card__info">
-                      <h3>u/{user.username}</h3>
-                      {user.bio && <p>{user.bio}</p>}
-                    </div>
-                  </Link>
-                ))}
+                {matchingUsers.map((user) => {
+                  const bio = user.bio || user.biography
+                  return (
+                    <Link
+                      key={user.id}
+                      to={`/profile/${user.id}`}
+                      className="search-community-card"
+                    >
+                      <CommunityAvatar />
+                      <div className="search-community-card__info">
+                        <h3>u/{user.username}</h3>
+                        {bio && <p>{bio}</p>}
+                      </div>
+                    </Link>
+                  )
+                })}
               </div>
             )}
           </section>

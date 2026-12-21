@@ -9,6 +9,7 @@ export default function Header() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const isAuthPage = pathname === '/login' || pathname === '/signup'
+  const isLoggedIn = Boolean(sessionStorage.getItem('authToken'))
 
   function handleSearch(event) {
     event.preventDefault()
@@ -55,19 +56,26 @@ export default function Header() {
           </form>
 
           <div className="site-header__actions">
-            <Link className="site-header__create" to="/post/create">
-              <span className="site-header__create-plus" aria-hidden="true">
-                +
-              </span>
-              Create
-            </Link>
-            <Link className="site-header__auth-link" to="/login">
-              Login
-            </Link>
-            <Link className="site-header__auth-link site-header__auth-link--signup" to="/signup">
-              Sign up
-            </Link>
-            <ProfileMenu />
+            {isLoggedIn ? (
+              <>
+                <Link className="site-header__create" to="/post/create">
+                  <span className="site-header__create-plus" aria-hidden="true">
+                    +
+                  </span>
+                  Create
+                </Link>
+                <ProfileMenu />
+              </>
+            ) : (
+              <>
+                <Link className="site-header__auth-link" to="/login">
+                  Login
+                </Link>
+                <Link className="site-header__auth-link site-header__auth-link--signup" to="/signup">
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </>
       )}
