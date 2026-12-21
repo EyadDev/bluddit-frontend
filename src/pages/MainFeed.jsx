@@ -75,6 +75,7 @@ export default function MainFeed() {
   const getDate = (post) => new Date(post.creationDate ?? post.createdAt ?? 0).getTime()
   const sortedPosts = [...posts].sort((a, b) => {
     if (sortBy === 'Top') return getScore(b) - getScore(a)
+    if (sortBy === 'Bottom') return getScore(a) - getScore(b)
     if (sortBy === 'Old') return getDate(a) - getDate(b)
     return getDate(b) - getDate(a)
   })
@@ -106,7 +107,7 @@ export default function MainFeed() {
             <div className="main-feed__controls">
               <span className="main-feed__label">Sort by:</span>
               <DropDown
-                options={['New', 'Top', 'Old']}
+                options={['New', 'Top', 'Bottom', 'Old']}
                 value={sortBy}
                 onChange={handleSortChange}
               />
