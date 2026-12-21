@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { GetPosts } from '../api/PostAPI'
+import DropDown from '../components/DropDown'
 import PostCard from '../components/PostCard'
 import '../styles/main-feed.css'
 
@@ -31,6 +32,7 @@ export default function MainFeed() {
   const currentAd = ADS[adIndex]
 
   const [posts, setPosts] = useState([])
+  const [sortBy, setSortBy] = useState('New')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -63,6 +65,20 @@ export default function MainFeed() {
     }
   }, [])
 
+  function handleSortChange(event) {
+    setSortBy(event.target.value)
+  }
+
+  // fixing eyaddev's mistake
+  const getScore = (post) =>
+    (post.upvotes ?? post.positiveVotes ?? 0) - (post.downvotes ?? post.negativeVotes ?? 0)
+  const getDate = (post) => new Date(post.creationDate ?? post.createdAt ?? 0).getTime()
+  const sortedPosts = [...posts].sort((a, b) => {
+    if (sortBy === 'Top') return getScore(b) - getScore(a)
+    if (sortBy === 'Old') return getDate(a) - getDate(b)
+    return getDate(b) - getDate(a)
+  })
+
   return (
     <div className="page-shell main-feed-shell">
       <div className="main-feed">
@@ -86,7 +102,17 @@ export default function MainFeed() {
             </Link>
           </div>
         ) : (
-          posts.map((post) => <PostCard key={post.id} post={post} />)
+          <>
+            <div className="main-feed__controls">
+              <span className="main-feed__label">Sort by:</span>
+              <DropDown
+                options={['New', 'Top', 'Old']}
+                value={sortBy}
+                onChange={handleSortChange}
+              />
+            </div>
+            {sortedPosts.map((post) => <PostCard key={post.id} post={post} />)}
+          </>
         )}
       </div>
 
