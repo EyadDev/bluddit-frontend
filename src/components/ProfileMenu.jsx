@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import UserAvatar from './UserAvatar'
-import { GetCurrentUserId } from '../api/AuthAPI'
+import { SignOut } from '../api/AuthAPI'
+import useAuthUserId from '../hooks/useAuthUserId'
 import useUserRecord from '../hooks/useUserRecord'
 import '../styles/profile-menu.css'
 
@@ -9,7 +10,7 @@ export default function ProfileMenu() {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef(null)
   const navigate = useNavigate()
-  const userId = GetCurrentUserId()
+  const userId = useAuthUserId()
   const user = useUserRecord(userId)
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function ProfileMenu() {
   // Clear the login token before sending the user back to the login page
   function handleSignOut() {
     setIsOpen(false)
-    sessionStorage.removeItem('authToken')
+    SignOut()
     navigate('/login')
   }
 

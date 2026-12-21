@@ -1,5 +1,7 @@
 import { API_URL } from "./config";
 import { cachedRequest, invalidateRequest } from "./requestCache";
+import { GetAuthToken, SignOut } from "./AuthAPI";
+import { GetUserData, UpdateUser } from "./UserAPI";
 
 export async function GetCommunities(sortBy, order, num){
     try{
@@ -109,17 +111,50 @@ export async function UpdateCommunity(id, name, description, {
 }
 
 export async function SetCommunityMembership(id, joined, userId) {
-    const token = sessionStorage.getItem("authToken");
-    if (!token) throw new Error("Log in to join a community.");
+    const token = GetAuthToken();
+    if (!token || !userId) throw new Error("Log in to update your communities.");
     const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}/membership`, {
         method: joined ? "PUT" : "DELETE",
         headers: { Authorization: `Bearer ${token}` },
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || `Membership update failed (${response.status}).`);
-    invalidateRequest(`community:${id}`);
+    if (response.status === 401) {
+        SignOut(token);
+        throw new Error("Your session expired. Log in again.");
+    }
+    if (response.ok) {
+        invalidateRequest(`community:${id}`);
+        invalidateRequest(`user:${userId}`);
+        await GetUserData(userId);
+        return joined;
+    }
+    if (response.status !== 404 && response.status !== 405) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || `Could not update membership (${response.status}).`);
+    }
     invalidateRequest(`user:${userId}`);
-    return data.joined;
+    const user = await GetUserData(userId);
+    if (!user) throw new Error("Could not load your account. Please try again.");
+    const current = Array.isArray(user.communityMemberships) ? user.communityMemberships : [];
+    const exists = current.some((membership) => String(membership.communityId) === String(id));
+    if (exists === joined) return joined;
+    if (!joined && current.length === 1) {
+        throw new Error("The current API cannot remove your last community membership.");
+    }
+    const memberships = joined
+        ? [...current, { communityId: id, role: 0 }]
+        : current.filter((membership) => String(membership.communityId) !== String(id));
+    const saved = await UpdateUser({
+        username: user.username,
+        biography: user.biography ?? "",
+        communityMemberships: memberships,
+    }, userId, true);
+    if (!saved) throw new Error("Could not update your communities. Log in again or try again.");
+    const savedMemberships = Array.isArray(saved.communityMemberships) ? saved.communityMemberships : [];
+    if (savedMemberships.some((membership) => String(membership.communityId) === String(id)) !== joined) {
+        throw new Error("The community membership was not saved. Please try again.");
+    }
+    invalidateRequest(`community:${id}`);
+    return joined;
 }
 
 export async function DeleteCommunity(id){

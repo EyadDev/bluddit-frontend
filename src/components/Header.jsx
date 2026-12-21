@@ -3,13 +3,14 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import ProfileMenu from './ProfileMenu'
 import TextField from './TextField'
 import '../styles/header.css'
+import useAuthUserId from '../hooks/useAuthUserId'
 
 export default function Header() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const isAuthPage = pathname === '/login' || pathname === '/signup'
-  const isLoggedIn = Boolean(sessionStorage.getItem('authToken'))
+  const isLoggedIn = Boolean(useAuthUserId())
 
   function handleSearch(event) {
     event.preventDefault()
