@@ -6,8 +6,9 @@ import { GetPostComments } from '../api/PostAPI'
 import { GetUserData, GetUserVotes } from '../api/UserAPI'
 import { GetCurrentUserId } from '../api/AuthAPI'
 import { GetCommunityData } from '../api/CommunityAPI'
+import { DeletePost } from '../api/PostAPI'
 
-export default function PostCard({ post }) {
+export default function PostCard({ post, onPostDeleted }) {
   const navigate = useNavigate()
   const [authorData, setAuthorData] = useState(null)
   const [commentCount, setCommentCount] = useState(post.replyCount ?? null)
@@ -15,6 +16,8 @@ export default function PostCard({ post }) {
   const [userVoteId, setUserVoteId] = useState(null)
   const [voteLoading, setVoteLoading] = useState(() => Boolean(GetCurrentUserId()))
   const [communityOwnerId, setCommunityOwnerId] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     let ignore = false
@@ -115,6 +118,26 @@ export default function PostCard({ post }) {
       createdAt ? new Date(createdAt).toLocaleDateString() : ''
   )
 
+    async function handleDeletePost() {
+      if (isDeleting) return
+
+      setDeleteError('')
+      setIsDeleting(true)
+      try {
+        const deletedPost = await DeletePost(post.id)
+        if (!deletedPost) {
+          setDeleteError('Could not delete this post. Please try again.')
+          return
+        }
+
+        onPostDeleted?.(post.id)
+      } catch (error) {
+        setDeleteError(error instanceof Error ? error.message : 'Could not delete this post.')
+      } finally {
+        setIsDeleting(false)
+      }
+    }
+
   return (
     <article
       className="interactable post-card"
@@ -162,11 +185,14 @@ export default function PostCard({ post }) {
             entityId={post.id}
             canEdit={isPostAuthor}
             canDelete={isPostAuthor || isCommunityOwner}
+            onDelete={handleDeletePost}
+            isDeleting={isDeleting}
             initialVote={userVote}
             initialVoteId={userVoteId}
             isLoadingVote={voteLoading}
             showClanker
           />
+          {deleteError && <p role="alert">{deleteError}</p>}
         </div>
       </div>
     </article>

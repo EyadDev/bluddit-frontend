@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import CommunitySidebar from '../../components/CommunitySidebar'
 import PostActions from '../../components/PostActions'
 import CommentCard from '../../components/CommentCard'
 import DropDown from '../../components/DropDown'
 import TextField from '../../components/TextField'
 import UserAvatar from '../../components/UserAvatar'
-import { GetPostComments, GetPostData } from '../../api/PostAPI'
+import { DeletePost, GetPostComments, GetPostData } from '../../api/PostAPI'
 import { CreateComment } from '../../api/CommentAPI'
 import { GetCommunityData } from '../../api/CommunityAPI'
 import { GetUserData, GetUserVotes } from '../../api/UserAPI'
@@ -65,6 +65,7 @@ function addUserVotesToComments(comments, userVotes) {
 
 export default function PostPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [post, setPost] = useState(null)
   const [community, setCommunity] = useState(null)
   const [author, setAuthor] = useState(null)
@@ -75,6 +76,8 @@ export default function PostPage() {
   const [commentDraft, setCommentDraft] = useState('')
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
   const [commentError, setCommentError] = useState('')
+  const [isDeletingPost, setIsDeletingPost] = useState(false)
+  const [postDeleteError, setPostDeleteError] = useState('')
 
   useEffect(() => {
     async function loadPost() {
@@ -148,6 +151,52 @@ export default function PostPage() {
     } finally {
       setIsSubmittingComment(false)
     }
+  }
+
+  async function handleDeletePost() {
+    if (!post?.id || isDeletingPost) return
+
+    setPostDeleteError('')
+    setIsDeletingPost(true)
+    try {
+      const deletedPost = await DeletePost(post.id)
+      if (!deletedPost) {
+        setPostDeleteError('Could not delete this post. Please try again.')
+        return
+      }
+
+      navigate(
+        community?.id ? `/community/${encodeURIComponent(community.id)}` : '/',
+        { replace: true },
+      )
+    } catch (error) {
+      setPostDeleteError(error instanceof Error ? error.message : 'Could not delete this post.')
+    } finally {
+      setIsDeletingPost(false)
+    }
+  }
+
+  function handleCommentDeleted(commentId) {
+    setComments((currentComments) => {
+      if (!Array.isArray(currentComments)) return currentComments
+
+      const deletedIds = new Set([String(commentId)])
+      let foundDescendant = true
+      while (foundDescendant) {
+        foundDescendant = false
+        currentComments.forEach((comment) => {
+          if (
+            deletedIds.has(String(comment.parentId))
+            && !deletedIds.has(String(comment.id))
+          ) {
+            deletedIds.add(String(comment.id))
+            foundDescendant = true
+          }
+        })
+      }
+
+      return currentComments.filter((comment) => !deletedIds.has(String(comment.id)))
+    })
   }
 
   const imageURL = post?.imageURL ?? post?.imageUrl
@@ -248,11 +297,14 @@ export default function PostPage() {
               entityId={post?.id}
               canEdit={isPostAuthor}
               canDelete={isPostAuthor || isCommunityOwner}
+              onDelete={handleDeletePost}
+              isDeleting={isDeletingPost}
               initialVote={post?.currentUserVote ?? 0}
               initialVoteId={post?.currentUserVoteId}
               isLoadingVote={!post}
               showClanker
             />
+            {postDeleteError && <p role="alert">{postDeleteError}</p>}
             <div className="post-page__controls">
               <DropDown
                 options={['Top', 'Bottom', 'New', 'Old']}
@@ -279,6 +331,7 @@ export default function PostPage() {
                     key={comment.id}
                     comment={comment}
                     communityOwnerId={community?.ownerId}
+                    onCommentDeleted={handleCommentDeleted}
                   />
                 ))
               ) : (

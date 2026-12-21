@@ -13,6 +13,8 @@ export default function PostActions({
   entityId,
   canEdit = false,
   canDelete = false,
+  onDelete,
+  isDeleting = false,
   initialVote = 0,
   initialVoteId = null,
   isLoadingVote = false,
@@ -118,6 +120,8 @@ export default function PostActions({
           itemType={itemType}
           canEdit={canEdit}
           canDelete={canDelete}
+          onDelete={onDelete}
+          isDeleting={isDeleting}
           showClanker={showClanker}
         />
       )}
