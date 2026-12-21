@@ -1,5 +1,79 @@
 import { Login } from "./AuthAPI";
 
+export async function GetUsers(sortBy, order, num){
+    try{
+        const query = new URLSearchParams();
+
+        if (sortBy) query.append("sortBy", sortBy);
+        if (order !== undefined && order !== null) query.append("order", order);
+        if (num !== undefined && num !== null) query.append("num", num);
+
+        const queryString = query.toString();
+        const url = `https://localhost:7100/users${queryString ? `?${queryString}` : ""}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get users: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
+export async function GetUserData(id){
+    try{
+        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}`);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get user: ${response.status}`);
+
+        return data.result;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
+export async function GetUserPosts(id, num){
+    try{
+        const query = new URLSearchParams();
+
+        if (num !== undefined && num !== null) query.append("num", num);
+
+        const queryString = query.toString();
+        const url = `https://localhost:7100/users/${encodeURIComponent(id)}/posts${queryString ? `?${queryString}` : ""}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get user posts: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
+export async function GetUserVotes(id){
+    try{
+        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}/votes`);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Failed to get user votes: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+        return null;
+    }
+}
+
 export async function Register(username, password){
     try{
         const response = await fetch(`https://localhost:7100/users`, {
@@ -13,6 +87,71 @@ export async function Register(username, password){
         if (!response.ok) throw new Error(data.message || `Registration failed: ${response.status}`);
 
         await Login(username, password);
+    }
+    catch(e){
+        console.log(e);
+    }
+}
+
+export async function UpdateUser(id, username, biography){
+    try{
+        const token = sessionStorage.getItem("authToken");
+        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ username, biography }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `User update failed: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+    }
+}
+
+export async function ChangeUserPassword(id, currentPassword, newPassword){
+    try{
+        const token = sessionStorage.getItem("authToken");
+        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}/password`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ currentPassword, newPassword }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `Password change failed: ${response.status}`);
+
+        return data;
+    }
+    catch(e){
+        console.log(e);
+    }
+}
+
+export async function DeleteUser(id){
+    try{
+        const token = sessionStorage.getItem("authToken");
+        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || `User deletion failed: ${response.status}`);
+
+        return data;
     }
     catch(e){
         console.log(e);
