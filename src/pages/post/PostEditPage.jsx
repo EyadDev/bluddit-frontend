@@ -84,6 +84,7 @@ export default function PostEditPage() {
       postId={post.id}
       initialTitle={post.title ?? ''}
       initialBody={post.content ?? post.body ?? ''}
+      hasExistingImage={Boolean(post.imageUrl)}
       cancelTo={`/community/${encodeURIComponent(post.communityId)}`}
     />
   )

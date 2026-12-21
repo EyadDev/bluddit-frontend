@@ -18,6 +18,7 @@ export default function PostForm({
   postId,
   initialTitle = '',
   initialBody = '',
+  hasExistingImage = false,
   cancelTo = '/',
 }) {
   const isEdit = mode === 'edit'
@@ -41,7 +42,7 @@ export default function PostForm({
       setSubmitError('A post title is required.')
       return
     }
-    if (postType === 'text' && !body.trim()) {
+    if (postType === 'text' && !body.trim() && !(isEdit && hasExistingImage)) {
       setSubmitError('A post body is required.')
       return
     }
@@ -72,7 +73,7 @@ export default function PostForm({
       const createdPost = await CreatePost(
         communityId,
         title.trim(),
-        postType === 'text' ? body.trim() : null,
+        postType === 'text' ? body.trim() : '',
         postType === 'image' ? image : undefined,
       )
 
