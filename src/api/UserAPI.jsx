@@ -1,5 +1,5 @@
 import { API_URL } from "./config";
-import { GetCurrentUserId, Login } from "./AuthAPI";
+import { GetAuthToken, GetCurrentUserId, Login, SignOut } from "./AuthAPI";
 import { cachedRequest, invalidateRequest } from "./requestCache";
 import { getStoredUser, getUserRevision, storeUser } from "./userStore";
 
@@ -135,8 +135,8 @@ export async function Register(username, password){
     }
 }
 
-export async function UpdateUser(userData, userId = GetCurrentUserId()){
-    const token = sessionStorage.getItem("authToken");
+export async function UpdateUser(userData, userId = GetCurrentUserId(), throwOnError = false){
+    const token = GetAuthToken();
     if (!token || !userId) return null;
  
     try{
@@ -159,7 +159,15 @@ export async function UpdateUser(userData, userId = GetCurrentUserId()){
             body: formData
         });
  
-        if (!response.ok) throw new Error(`Update failed (${response.status}): ${await response.text()}`);
+        if (response.status === 401) {
+            SignOut(token);
+            if (throwOnError) throw new Error("Your session expired. Log in again.");
+            return null;
+        }
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data.message || `Could not save account changes (server returned ${response.status}).`);
+        }
  
         const data = await response.json();
         invalidateRequest(`user:${userId}`);
@@ -167,6 +175,7 @@ export async function UpdateUser(userData, userId = GetCurrentUserId()){
         return data;
     }
     catch(e){
+        if (throwOnError) throw e;
         console.log(e);
         return null;
     }
