@@ -8,7 +8,6 @@ import TextField from '../../components/TextField'
 
 const emptyForm = {
   username: '',
-  email: '',
   password: '',
   confirmPassword: '',
 }
@@ -16,18 +15,11 @@ const emptyForm = {
 function validate(form) {
   const errors = {}
   const username = form.username.trim()
-  const email = form.email.trim()
 
   if (!username) {
     errors.username = 'Username is required.'
   } else if (username.length < 3 || username.length > 20) {
     errors.username = 'Username must be between 3 and 20 characters.'
-  }
-
-  if (!email) {
-    errors.email = 'Email is required.'
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = 'Enter a valid email address.'
   }
 
   if (!form.password) {
@@ -115,29 +107,6 @@ export default function SignupPage() {
           {errors.username && (
             <p className="auth-form__error" id="signup-username-error" role="alert">
               {errors.username}
-            </p>
-          )}
-        </div>
-
-        <div className="auth-form__field">
-          <label className="auth-form__label" htmlFor="signup-email">
-            Email
-          </label>
-          <TextField
-            id="signup-email"
-            className="auth-form__input"
-            type="email"
-            name="email"
-            placeholder="you@example.com"
-            autoComplete="email"
-            aria-invalid={errors.email ? 'true' : undefined}
-            aria-describedby={errors.email ? 'signup-email-error' : undefined}
-            value={form.email}
-            onChange={handleChange}
-          />
-          {errors.email && (
-            <p className="auth-form__error" id="signup-email-error" role="alert">
-              {errors.email}
             </p>
           )}
         </div>
