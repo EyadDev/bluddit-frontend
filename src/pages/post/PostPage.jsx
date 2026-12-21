@@ -11,6 +11,7 @@ import { CreateComment } from '../../api/CommentAPI'
 import { GetCommunityData } from '../../api/CommunityAPI'
 import { GetUserData, GetUserVotes } from '../../api/UserAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
+import useUserRecord from '../../hooks/useUserRecord'
 import communityImage from '../../assets/Community.png'
 import '../../styles/post.css'
 
@@ -78,6 +79,10 @@ export default function PostPage() {
   const [commentError, setCommentError] = useState('')
   const [isDeletingPost, setIsDeletingPost] = useState(false)
   const [postDeleteError, setPostDeleteError] = useState('')
+  const liveAuthor = useUserRecord(post?.authorId)
+  const liveOwner = useUserRecord(community?.ownerId)
+  const displayAuthor = liveAuthor ?? author
+  const displayOwner = liveOwner ?? owner
 
   useEffect(() => {
     let ignore = false
@@ -286,19 +291,19 @@ export default function PostPage() {
                 </div>
                 <div className="post-page__author">
                   <UserAvatar
-                    alt={`${author?.username ?? 'Unknown user'} profile`}
-                    src={author?.profileImage ?? author?.profileImageUrl}
-                    profileId={author?.id ?? post?.authorId}
+                    alt={`${displayAuthor?.username ?? 'Unknown user'} profile`}
+                    src={displayAuthor?.profileImage ?? displayAuthor?.profileImageUrl}
+                    profileId={displayAuthor?.id ?? post?.authorId}
                   />
-                  {author?.id ? (
+                  {displayAuthor?.id ? (
                     <Link
                       className="post-page__author-link"
-                      to={`/profile/${encodeURIComponent(author.id)}`}
+                      to={`/profile/${encodeURIComponent(displayAuthor.id)}`}
                     >
-                      {author.username}
+                      {displayAuthor.username}
                     </Link>
                   ) : (
-                    <span>{author?.username ?? '---'}</span>
+                    <span>{displayAuthor?.username ?? '---'}</span>
                   )}
                 </div>
               </div>
@@ -378,9 +383,9 @@ export default function PostPage() {
               description={community?.description ?? '---'}
               memberCount={community?.memberCount ?? '---'}
               rules={community?.rulesList}
-              ownerName={owner?.username ?? '---'}
-              ownerId={owner?.id ?? community?.ownerId}
-              ownerImage={owner?.profileImage ?? owner?.profileImageUrl}
+              ownerName={displayOwner?.username ?? '---'}
+              ownerId={displayOwner?.id ?? community?.ownerId}
+              ownerImage={displayOwner?.profileImage ?? displayOwner?.profileImageUrl}
             />
           </aside>
         </div>

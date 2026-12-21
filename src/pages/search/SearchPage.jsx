@@ -3,9 +3,24 @@ import { Link, useSearchParams } from 'react-router'
 import { GetCommunities } from '../../api/CommunityAPI'
 import { GetUsers } from '../../api/UserAPI'
 import CommunityAvatar from '../../components/CommunityAvatar'
-import userImage from '../../assets/profile.png'
+import UserAvatar from '../../components/UserAvatar'
+import useUserRecord from '../../hooks/useUserRecord'
 import '../../styles/community.css'
 import '../../styles/Search.css'
+
+function SearchUserCard({ user }) {
+  const liveUser = useUserRecord(user.id) ?? user
+  const bio = liveUser.biography || liveUser.bio
+  return (
+    <Link to={`/profile/${user.id}`} className="search-community-card">
+      <UserAvatar src={liveUser.profileImage} profileId={user.id} alt="" preview={false} />
+      <div className="search-community-card__info">
+        <h3>u/{liveUser.username}</h3>
+        {bio && <p>{bio}</p>}
+      </div>
+    </Link>
+  )
+}
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -165,22 +180,7 @@ export default function SearchPage() {
               <p className="search-page__empty">No matching users found.</p>
             ) : (
               <div className="search-page__communities">
-                {matchingUsers.map((user) => {
-                  const bio = user.bio || user.biography
-                  return (
-                    <Link
-                      key={user.id}
-                      to={`/profile/${user.id}`}
-                      className="search-community-card"
-                    >
-                      <img className="avatar user-avatar" src={user.profileImage || userImage} alt="" />
-                      <div className="search-community-card__info">
-                        <h3>u/{user.username}</h3>
-                        {bio && <p>{bio}</p>}
-                      </div>
-                    </Link>
-                  )
-                })}
+                {matchingUsers.map((user) => <SearchUserCard key={user.id} user={user} />)}
               </div>
             )}
           </section>

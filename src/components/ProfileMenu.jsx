@@ -2,22 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import UserAvatar from './UserAvatar'
 import { GetCurrentUserId } from '../api/AuthAPI'
-import { GetUserData } from '../api/UserAPI'
+import useUserRecord from '../hooks/useUserRecord'
 import '../styles/profile-menu.css'
 
 export default function ProfileMenu() {
   const [isOpen, setIsOpen] = useState(false)
-  const [user, setUser] = useState(null)
   const menuRef = useRef(null)
   const navigate = useNavigate()
   const userId = GetCurrentUserId()
-
-  useEffect(() => {
-    if (!isOpen || !userId) return
-    let ignore = false
-    GetUserData(userId).then((data) => { if (!ignore) setUser(data) })
-    return () => { ignore = true }
-  }, [isOpen, userId])
+  const user = useUserRecord(userId)
 
   useEffect(() => {
     if (!isOpen) return

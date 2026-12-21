@@ -7,6 +7,7 @@ import { GetUserData, GetUserVotes } from '../api/UserAPI'
 import { GetCurrentUserId } from '../api/AuthAPI'
 import { GetCommunityData } from '../api/CommunityAPI'
 import { DeletePost } from '../api/PostAPI'
+import useUserRecord from '../hooks/useUserRecord'
 
 export default function PostCard({ post, onPostDeleted }) {
   const navigate = useNavigate()
@@ -100,9 +101,10 @@ export default function PostCard({ post, onPostDeleted }) {
     }
   }, [post.id])
 
-  const authorName = typeof post.author === 'string'
+  const liveAuthor = useUserRecord(post.authorId)
+  const authorName = liveAuthor?.username ?? (typeof post.author === 'string'
       ? post.author
-      : post.author?.username ?? authorData?.username ?? 'Unknown user'
+      : post.author?.username ?? authorData?.username ?? 'Unknown user')
     const authorId = post.authorId ?? post.author?.id ?? authorData?.id
     const currentUserId = GetCurrentUserId()
     const isPostAuthor = Boolean(

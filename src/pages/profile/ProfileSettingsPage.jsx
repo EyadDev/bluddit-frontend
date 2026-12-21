@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { GetCurrentUserId } from '../../api/AuthAPI'
-import useProfileAssets, { setProfileAsset } from '../../hooks/useProfileAssets'
+import useUserRecord from '../../hooks/useUserRecord'
 import { ChangeUserPassword, GetUserData, UpdateUser } from '../../api/UserAPI'
 import Button from '../../components/Button'
 import MultiRowTextField from '../../components/MultiRowTextField'
@@ -20,46 +20,6 @@ const initialForm = {
   currentPassword: '',
   password: '',
   confirmPassword: '',
-}
-
-const IMAGE_LIMITS = {
-  avatar: { width: 512, height: 512, label: 'Profile picture' },
-}
-
-function readImageFile(file, maxWidth, maxHeight) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-
-    reader.onerror = () => reject(new Error('Could not read that file.'))
-
-    reader.onload = () => {
-      const image = new Image()
-
-      image.onerror = () => reject(new Error('That file is not a valid image.'))
-
-      image.onload = () => {
-        const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height)
-        const width = Math.max(1, Math.round(image.width * scale))
-        const height = Math.max(1, Math.round(image.height * scale))
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-
-        const context = canvas.getContext('2d')
-        if (!context) {
-          resolve(String(reader.result))
-          return
-        }
-
-        context.drawImage(image, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', 0.85))
-      }
-
-      image.src = String(reader.result)
-    }
-
-    reader.readAsDataURL(file)
-  })
 }
 
 function SettingsRow({ label, description, controlId, children }) {
@@ -131,7 +91,10 @@ export default function ProfileSettingsPage() {
   const [imageStatus, setImageStatus] = useState('')
   const [imageError, setImageError] = useState('')
   const [userId, setUserId] = useState('')
-  const { avatar } = useProfileAssets()
+  const currentUser = useUserRecord(userId)
+  const avatar = currentUser?.profileImage || currentUser?.profileImageUrl || ''
+  const [imageSaving, setImageSaving] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   // Load the logged-in user's username and bio into the settings form
   useEffect(() => {
@@ -178,47 +141,44 @@ export default function ProfileSettingsPage() {
     setImageError('')
   }
 
-  async function handleImageChange(event, kind) {
-    const input = event.target
-    const file = input.files?.[0]
-    input.value = ''
-
-    if (!file) return
-
-    if (!file.type.startsWith('image/')) {
-      setImageError('Choose an image file such as JPG, PNG, or GIF.')
-      setImageStatus('')
-      return
-    }
-
-    if (file.size > 8 * 1024 * 1024) {
-      setImageError('That image is larger than 8 MB.')
-      setImageStatus('')
-      return
-    }
-
-    const limit = IMAGE_LIMITS[kind]
-
+  async function saveImage(file, remove = false) {
+    if (!userId || !currentUser || imageSaving || saving) return
+    setImageSaving(true)
+    setImageError('')
+    setImageStatus('')
     try {
-      const dataUrl = await readImageFile(file, limit.width, limit.height)
-      setProfileAsset(kind, dataUrl)
-      setImageError('')
-      setImageStatus(`${limit.label} updated.`)
-    } catch {
-      setImageError('Could not load that image. Try a different file.')
-      setImageStatus('')
+      const data = await UpdateUser({
+        username: currentUser.username,
+        biography: currentUser.biography ?? '',
+        profileImage: file,
+        removeProfileImage: remove,
+      }, userId)
+      if (!data) {
+        setImageError('Could not save your profile picture. Please try again.')
+        return
+      }
+      setImageStatus(remove ? 'Profile picture removed.' : 'Profile picture updated.')
+    } finally {
+      setImageSaving(false)
     }
   }
 
-  function handleImageRemove(kind) {
-    setProfileAsset(kind, '')
-    setImageError('')
-    setImageStatus(`${IMAGE_LIMITS[kind].label} removed.`)
+  function handleImageChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setImageError('Choose a JPG, PNG, or WebP image up to 5 MB.')
+      setImageStatus('')
+      return
+    }
+    saveImage(file)
   }
 
   // Save profile details or a password change through the user API
   async function handleSubmit(event) {
     event.preventDefault()
+    if (saving || imageSaving) return
     const nextErrors = validate(activeTab, form)
 
     if (Object.keys(nextErrors).length > 0) {
@@ -236,8 +196,13 @@ export default function ProfileSettingsPage() {
         return
       }
 
-      const data = await UpdateUser({ username: form.username.trim(), biography: form.about.trim() }, userId)
-      saved = Boolean(data)
+      setSaving(true)
+      try {
+        const data = await UpdateUser({ username: form.username.trim(), biography: form.about.trim() }, userId)
+        saved = Boolean(data)
+      } finally {
+        setSaving(false)
+      }
     } else if (activeTab === 'account' && form.password) {
       if (!userId) {
         setStatus('Log in to change your password.')
@@ -386,7 +351,7 @@ export default function ProfileSettingsPage() {
                   <section className="settings-section">
                     <h2>Profile picture</h2>
                     <p className="settings-section__description">
-                      Choose the profile picture shown on your profile. The image is saved in this browser.
+                      Choose the profile picture shown on your profile and next to your activity.
                     </p>
 
                     <div className="settings-media">
@@ -412,14 +377,16 @@ export default function ProfileSettingsPage() {
                                 <input
                                   type="file"
                                   accept="image/*"
-                                  onChange={(event) => handleImageChange(event, 'avatar')}
+                                  onChange={handleImageChange}
+                                  disabled={imageSaving || saving || !currentUser}
                                 />
                               </label>
                               {avatar && (
                                 <button
                                   className="settings-media__remove"
                                   type="button"
-                                  onClick={() => handleImageRemove('avatar')}
+                                  onClick={() => saveImage(null, true)}
+                                  disabled={imageSaving || saving}
                                 >
                                   Remove
                                 </button>
@@ -515,7 +482,7 @@ export default function ProfileSettingsPage() {
                   {status}
                 </p>
               )}
-              <Button text="Save changes" type="submit" />
+              <Button text="Save changes" type="submit" disabled={saving || imageSaving} />
             </div>
           </form>
         </section>

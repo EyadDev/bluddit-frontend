@@ -8,6 +8,7 @@ import { GetCurrentUserId } from '../api/AuthAPI'
 import { CreateComment, DeleteComment, UpdateComment } from '../api/CommentAPI'
 import TextField from './TextField'
 import Button from './Button'
+import useUserRecord from '../hooks/useUserRecord'
 
 export default function CommentCard({
   comment,
@@ -18,6 +19,7 @@ export default function CommentCard({
   replyDepth = 0,
 }) {
   const [authorData, setAuthorData] = useState(null)
+  const liveAuthor = useUserRecord(comment.authorId)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [commentContent, setCommentContent] = useState(comment.content ?? comment.body ?? '')
@@ -32,9 +34,9 @@ export default function CommentCard({
   const postId = comment.postId ?? parentPostId
   const hasReplies = Boolean(comment.replies?.length)
   const showThreadLine = replyDepth > 0 || hasReplies
-  const authorName = typeof comment.author === 'string'
+  const authorName = liveAuthor?.username ?? (typeof comment.author === 'string'
     ? comment.author
-    : comment.author?.username ?? authorData?.username ?? 'Unknown user'
+    : comment.author?.username ?? authorData?.username ?? 'Unknown user')
   const authorId = comment.authorId ?? comment.author?.id ?? authorData?.id
   const currentUserId = GetCurrentUserId()
   const isCommentAuthor = Boolean(

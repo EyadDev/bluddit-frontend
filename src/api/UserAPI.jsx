@@ -1,6 +1,7 @@
 import { API_URL } from "./config";
 import { GetCurrentUserId, Login } from "./AuthAPI";
 import { cachedRequest, invalidateRequest } from "./requestCache";
+import { getStoredUser, getUserRevision, storeUser } from "./userStore";
 
 export async function GetUsers(sortBy, order, num){
     try{
@@ -32,12 +33,14 @@ export function GetUserData(id){
 
 async function loadUserData(id){
     try{
+        const revision = getUserRevision(id);
         const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get user: ${response.status}`);
 
-        return data.result;
+        if (getUserRevision(id) === revision) storeUser(id, data.result);
+        return getStoredUser(id);
     }
     catch(e){
         console.log(e);
@@ -158,8 +161,10 @@ export async function UpdateUser(userData, userId = GetCurrentUserId()){
  
         if (!response.ok) throw new Error(`Update failed (${response.status}): ${await response.text()}`);
  
+        const data = await response.json();
         invalidateRequest(`user:${userId}`);
-        return await response.json();
+        storeUser(userId, data);
+        return data;
     }
     catch(e){
         console.log(e);

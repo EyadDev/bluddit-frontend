@@ -6,7 +6,7 @@ import { GetCurrentUserId } from '../../api/AuthAPI'
 import Button from '../../components/Button'
 import PostCard from '../../components/PostCard'
 import UserAvatar from '../../components/UserAvatar'
-import useProfileAssets from '../../hooks/useProfileAssets'
+import useUserRecord from '../../hooks/useUserRecord'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -30,7 +30,7 @@ export default function ProfilePage() {
 
   const [activeTab, setActiveTab] = useState('overview')
   const [shareStatus, setShareStatus] = useState('')
-  const [user, setUser] = useState(null)
+  const [loadedUser, setUser] = useState(null)
   const [resolvedUserId, setResolvedUserId] = useState('')
   const [posts, setPosts] = useState([])
   const [visiblePosts, setVisiblePosts] = useState(25)
@@ -42,12 +42,9 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const { avatar } = useProfileAssets()
+  const liveUser = useUserRecord(resolvedUserId)
+  const user = liveUser ?? loadedUser
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? 'Overview'
-  const isOwnProfile = Boolean(
-    !routeParam || routeParam === myUserId ||
-    (resolvedUserId === myUserId && user?.username === routeParam),
-  )
 
   useEffect(() => {
     let ignore = false
@@ -294,7 +291,8 @@ export default function ProfilePage() {
             <header className="profile-header">
               <div className="profile-header__avatar">
                 <UserAvatar
-                  src={(isOwnProfile && avatar) || user?.profileImage || user?.profileImageUrl}
+                  src={user?.profileImage || user?.profileImageUrl}
+                  profileId={resolvedUserId}
                   alt={`${displayName} avatar`}
                   preview
                 />
@@ -384,7 +382,8 @@ export default function ProfilePage() {
               <div className="profile-card__header">
                 <div className="profile-card__avatar">
                   <UserAvatar
-                    src={(isOwnProfile && avatar) || user?.profileImage || user?.profileImageUrl}
+                    src={user?.profileImage || user?.profileImageUrl}
+                    profileId={resolvedUserId}
                     alt={`${displayName} avatar`}
                     preview
                   />
