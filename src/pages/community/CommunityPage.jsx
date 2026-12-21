@@ -8,8 +8,7 @@ import DropDown from '../../components/DropDown'
 import Button from '../../components/Button'
 import { GetCommunityData, GetCommunityPosts, SetCommunityMembership } from '../../api/CommunityAPI';
 import { GetUserData } from '../../api/UserAPI';
-import useAuthUserId from '../../hooks/useAuthUserId';
-import useUserRecord from '../../hooks/useUserRecord';
+import { GetCurrentUserId } from '../../api/AuthAPI';
 import '../../styles/community.css'
 import '../../styles/post.css'
 
@@ -28,9 +27,8 @@ export default function CommunityPage() {
   const [posts, setPosts] = useState(null);
   const [visiblePosts, setVisiblePosts] = useState(25);
   const [postSort, setPostSort] = useState('New');
-  const currentUserId = useAuthUserId();
-  const currentUser = useUserRecord(currentUserId);
-  const isLoadingCurrentUser = Boolean(currentUserId && !currentUser);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoadingCurrentUser, setIsLoadingCurrentUser] = useState(() => Boolean(GetCurrentUserId()));
   const [isUpdatingMembership, setIsUpdatingMembership] = useState(false);
   const [membershipError, setMembershipError] = useState('');
 
@@ -52,6 +50,32 @@ export default function CommunityPage() {
 
   useEffect(() => {
     let ignore = false;
+
+    async function loadCurrentUser() {
+      const userId = GetCurrentUserId();
+      if (!userId) {
+        setCurrentUser(null);
+        setIsLoadingCurrentUser(false);
+        return;
+      }
+
+      setIsLoadingCurrentUser(true);
+      const user = await GetUserData(userId);
+      if (ignore) return;
+
+      setCurrentUser(user);
+      setIsLoadingCurrentUser(false);
+    }
+
+    loadCurrentUser();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    let ignore = false;
     async function loadPosts() {
       setPosts(null);
       setVisiblePosts(25);
@@ -64,20 +88,7 @@ export default function CommunityPage() {
     return () => { ignore = true; };
   }, [id, postSort]);
 
-  useEffect(() => {
-    if (!community?.id || String(community.id) !== String(id)) return
-    try {
-      const saved = JSON.parse(localStorage.getItem('recentCommunities') || '[]')
-      const recent = Array.isArray(saved) ? saved : []
-      const next = [{ id: community.id, name: community.name },
-        ...recent.filter((item) => String(item.id) !== String(community.id))].slice(0, 5)
-      localStorage.setItem('recentCommunities', JSON.stringify(next))
-      window.dispatchEvent(new Event('recent-communities-changed'))
-    } catch {
-      // Storage may be unavailable.
-    }
-  }, [community, id])
-
+  const currentUserId = GetCurrentUserId();
   const communityMemberships = Array.isArray(currentUser?.communityMemberships)
     ? currentUser.communityMemberships
     : [];
@@ -92,11 +103,21 @@ export default function CommunityPage() {
     }
     if (isUpdatingMembership || isLoadingCurrentUser || !currentUser || !community) return;
 
+    const nextMemberships = isJoined
+      ? communityMemberships.filter(
+          (membership) => String(membership.communityId) !== String(id),
+        )
+      : [...communityMemberships, { communityId: id, role: 0 }];
+
     setMembershipError('');
     setIsUpdatingMembership(true);
 
     try {
       await SetCommunityMembership(id, !isJoined, currentUserId);
+      setCurrentUser((user) => ({
+        ...user,
+        communityMemberships: nextMemberships,
+      }));
       window.dispatchEvent(new Event('membership-changed'));
 
       const updatedCommunity = await GetCommunityData(id);

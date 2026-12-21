@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { GetCurrentUserId } from '../api/AuthAPI'
 import likeUnclicked from '../assets/like_unclicked.png'
 import likeClicked from '../assets/like_clicked.png'
 import commentIcon from '../assets/comment.png'
@@ -171,11 +169,7 @@ export default function PostActions({
           isSummarizing={isSummarizing}
         />
       )}
-      {voteError && (
-        <span className="post-actions__error" role="alert">
-          {voteError} {!GetCurrentUserId() && <Link to="/login">Log in</Link>}
-        </span>
-      )}
+      {voteError && <span className="post-actions__error" role="alert">{voteError}</span>}
       {isSummarizing && <span role="status">Summarizing...</span>}
       {summary && <p role="status">{summary}</p>}
       {summaryError && <span role="alert">{summaryError}</span>}

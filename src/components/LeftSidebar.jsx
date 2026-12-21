@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { GetCommunities } from '../api/CommunityAPI'
-import useAuthUserId from '../hooks/useAuthUserId'
-import useUserRecord from '../hooks/useUserRecord'
+import { GetCurrentUserId } from '../api/AuthAPI'
 import { GetUserData } from '../api/UserAPI'
 import '../styles/left-sidebar.css'
 
@@ -11,38 +10,15 @@ export default function LeftSidebar() {
   const isAuthPage = location.pathname === '/login' || location.pathname === '/signup'
 
   const [recentCommunities, setRecentCommunities] = useState([])
-  const [communityList, setCommunityList] = useState(null)
-  const [accountLoadFailure, setAccountLoadFailure] = useState(null)
-  const userId = useAuthUserId()
-  const user = useUserRecord(userId)
-  const memberships = Array.isArray(user?.communityMemberships) ? user.communityMemberships : []
-  const joinedIds = new Set(memberships.map((membership) => String(membership.communityId)))
-  const communities = communityList?.userId === userId
-    ? communityList.items.filter((community) =>
-        joinedIds.has(String(community.id)) || String(community.ownerId) === String(userId),
-      )
-    : []
+  const [communities, setCommunities] = useState([])
+  const [membershipVersion, setMembershipVersion] = useState(0)
 
   useEffect(() => {
-    if (!userId) return
-    let ignore = false
-    GetUserData(userId).then((data) => {
-      if (!ignore) setAccountLoadFailure(data ? null : userId)
-    })
-    return () => { ignore = true }
-  }, [userId, location.pathname])
-
-  useEffect(() => {
-    function handleRecentChange() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('recentCommunities') || '[]')
-        setRecentCommunities(Array.isArray(saved) ? saved : [])
-      } catch {
-        setRecentCommunities([])
-      }
+    function handleMembershipChange() {
+      setMembershipVersion((version) => version + 1)
     }
-    window.addEventListener('recent-communities-changed', handleRecentChange)
-    return () => window.removeEventListener('recent-communities-changed', handleRecentChange)
+    window.addEventListener('membership-changed', handleMembershipChange)
+    return () => window.removeEventListener('membership-changed', handleMembershipChange)
   }, [])
 
   // RECENT: all recently visited communities (joined or not)
@@ -60,22 +36,33 @@ export default function LeftSidebar() {
     let ignore = false
 
     async function loadCommunities() {
-      const data = await GetCommunities()
-      if (ignore) return
-      const list = Array.isArray(data) ? data : data?.result ?? data?.communities
-      setCommunityList({
-        userId,
-        items: Array.isArray(list) ? list.filter((community) => community?.id) : [],
-        error: !Array.isArray(list),
-      })
+      const userId = GetCurrentUserId()
+      if (!userId) {
+        if (!ignore) setCommunities([])
+        return
+      }
+
+      const [data, user] = await Promise.all([GetCommunities(), GetUserData(userId)])
+      if (ignore || !data) return
+
+      const list = Array.isArray(data)
+        ? data
+        : (data.result ?? data.communities ?? [])
+
+      const joinedIds = new Set((user?.communityMemberships ?? []).map((m) => String(m.communityId)))
+      const memberCommunities = Array.isArray(list)
+        ? list.filter((community) => community?.id && joinedIds.has(String(community.id)))
+        : []
+
+      setCommunities(memberCommunities)
     }
 
-    if (userId) loadCommunities()
+    loadCommunities()
 
     return () => {
       ignore = true
     }
-  }, [location.pathname, userId])
+  }, [location.pathname, membershipVersion])
 
   if (isAuthPage) {
     return null
@@ -123,16 +110,8 @@ export default function LeftSidebar() {
 
       <div className="left-sidebar__section">
         <h3 className="left-sidebar__heading">COMMUNITIES</h3>
-        {!userId ? (
-          <p className="left-sidebar__empty">Log in to see your communities.</p>
-        ) : accountLoadFailure === userId ? (
-          <p className="left-sidebar__empty">Could not load your account.</p>
-        ) : communityList?.userId === userId && communityList.error ? (
-          <p className="left-sidebar__empty">Could not load communities.</p>
-        ) : communityList?.userId !== userId || !user ? (
-          <p className="left-sidebar__empty">Loading communities...</p>
-        ) : communities.length === 0 ? (
-          <p className="left-sidebar__empty">No joined communities yet.</p>
+        {communities.length === 0 ? (
+          <p className="left-sidebar__empty">---</p>
         ) : (
           communities.map((community) => (
             <Link

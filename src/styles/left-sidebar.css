@@ -69,31 +69,8 @@
 }
 
 @media (max-width: 768px) {
-  .app-body {
-    flex-direction: column;
-  }
-
   .left-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding: 4px 12px;
-    border-right: 0;
-    border-bottom: 1px solid #30363d;
-  }
-
-  .left-sidebar__section {
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-    padding: 4px 0;
-  }
-
-  .left-sidebar__item,
-  .left-sidebar__heading,
-  .left-sidebar__empty {
-    flex: none;
-    white-space: nowrap;
+    display: none;
   }
 }
 /* ---------- Independent scrolling ---------- */

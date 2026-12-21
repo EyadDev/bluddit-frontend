@@ -1,5 +1,5 @@
 import { API_URL } from "./config";
-import { GetAuthToken, GetCurrentUserId, SignOut } from "./AuthAPI";
+import { GetCurrentUserId } from "./AuthAPI";
 import { invalidateRequest } from "./requestCache";
 
 function clearVotesCache() {
@@ -7,12 +7,8 @@ function clearVotesCache() {
 }
 
 function getAuthHeaders(includeJson = false){
-    const token = GetAuthToken();
-    if (!token) {
-        const expired = sessionStorage.getItem("authToken");
-        if (expired) SignOut(expired);
-        throw new Error("Log in again to vote.");
-    }
+    const token = sessionStorage.getItem("authToken");
+    if (!token) throw new Error("You must be logged in to vote.");
 
     return {
         ...(includeJson ? { "Content-Type": "application/json" } : {}),
@@ -20,26 +16,14 @@ function getAuthHeaders(includeJson = false){
     };
 }
 
-async function checkVoteResponse(response, token) {
-    if (response.status === 401) {
-        SignOut(token);
-        throw new Error("Your session expired. Log in again to vote.");
-    }
-    if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.message || "Could not save your vote (" + response.status + ").");
-    }
-}
-
 export async function CreateVote(postId, value, commentId = null){
-    const headers = getAuthHeaders(true);
     const response = await fetch(`${API_URL}/votes`, {
         method: "POST",
-        headers,
+        headers: getAuthHeaders(true),
         body: JSON.stringify(commentId == null ? { postId, value } : { commentId, value }),
     });
 
-    await checkVoteResponse(response, headers.Authorization.slice(7));
+    if (!response.ok) throw new Error(`Vote creation failed: ${response.status}`);
 
     const data = await response.json();
     clearVotesCache();
@@ -47,27 +31,25 @@ export async function CreateVote(postId, value, commentId = null){
 }
 
 export async function UpdateVote(id, value){
-    const headers = getAuthHeaders(true);
     const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
         method: "PUT",
-        headers,
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ value }),
     });
 
-    await checkVoteResponse(response, headers.Authorization.slice(7));
+    if (!response.ok) throw new Error(`Vote update failed: ${response.status}`);
 
     clearVotesCache();
     return true;
 }
 
 export async function DeleteVote(id){
-    const headers = getAuthHeaders();
     const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers,
+        headers: getAuthHeaders(),
     });
 
-    await checkVoteResponse(response, headers.Authorization.slice(7));
+    if (!response.ok) throw new Error(`Vote deletion failed: ${response.status}`);
 
     clearVotesCache();
     return true;
