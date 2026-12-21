@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { GetUserData, GetUserPosts, GetUserVotes } from '../../api/UserAPI'
+import { GetUserData, GetUserPosts, GetUserVotes, SearchUsers } from '../../api/UserAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
 import Button from '../../components/Button'
 import PostCard from '../../components/PostCard'
@@ -32,14 +32,13 @@ function ProfileImageLink({ isOwnProfile, to, label, children, ...props }) {
 }
 
 export default function ProfilePage() {
-  const { id: routeUserId } = useParams()
+  const { id: routeParam } = useParams()
   const myUserId = GetCurrentUserId()
-  const targetUserId = routeUserId || myUserId
-  const isOwnProfile = !routeUserId || String(routeUserId) === String(myUserId)
 
   const [activeTab, setActiveTab] = useState('overview')
   const [shareStatus, setShareStatus] = useState('')
   const [user, setUser] = useState(null)
+  const [resolvedUserId, setResolvedUserId] = useState('')
   const [posts, setPosts] = useState([])
   const [votes, setVotes] = useState([])
   const [loading, setLoading] = useState(true)
@@ -48,12 +47,17 @@ export default function ProfilePage() {
   const { avatar, banner } = useProfileAssets()
   const settingsPath = '/profile/settings?tab=profile'
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? 'Overview'
+  const isOwnProfile = Boolean(
+    !routeParam || (resolvedUserId && String(resolvedUserId) === String(myUserId)),
+  )
 
   useEffect(() => {
     let ignore = false
 
     async function loadProfile() {
-      if (!targetUserId) {
+      const target = routeParam || myUserId
+
+      if (!target) {
         setLoading(false)
         setError('Log in to view your profile.')
         return
@@ -61,27 +65,51 @@ export default function ProfilePage() {
 
       setLoading(true)
       setError('')
+      setUser(null)
+      setPosts([])
+      setVotes([])
 
-      const [userData, postsData, votesData] = await Promise.all([
-        GetUserData(targetUserId),
-        GetUserPosts(targetUserId),
-        GetUserVotes(targetUserId),
-      ])
+      // Try loading by ID first; if that fails and we have a route param, look it up by username
+      let userData = await GetUserData(target)
+      let actualId = userData?.id ?? target
+
+      if (!userData && routeParam) {
+        const searchData = await SearchUsers(routeParam)
+        const list = Array.isArray(searchData)
+          ? searchData
+          : (searchData?.result ?? searchData?.users ?? [])
+        const match = list.find(
+          (u) => String(u.username ?? '').toLowerCase() === String(routeParam).toLowerCase(),
+        )
+        if (match) {
+          userData = match
+          actualId = match.id
+        }
+      }
 
       if (ignore) return
 
       if (!userData) {
         setError('Could not load profile from the server.')
-      } else {
-        setUser(userData)
-        setPosts(
-          Array.isArray(postsData) ? postsData : (postsData?.result ?? postsData?.posts ?? [])
-        )
-        setVotes(
-          Array.isArray(votesData) ? votesData : (votesData?.result ?? votesData?.votes ?? [])
-        )
+        setLoading(false)
+        return
       }
 
+      const [postsData, votesData] = await Promise.all([
+        GetUserPosts(actualId),
+        GetUserVotes(actualId),
+      ])
+
+      if (ignore) return
+
+      setResolvedUserId(String(actualId))
+      setUser(userData)
+      setPosts(
+        Array.isArray(postsData) ? postsData : (postsData?.result ?? postsData?.posts ?? []),
+      )
+      setVotes(
+        Array.isArray(votesData) ? votesData : (votesData?.result ?? votesData?.votes ?? []),
+      )
       setLoading(false)
     }
 
@@ -90,7 +118,7 @@ export default function ProfilePage() {
     return () => {
       ignore = true
     }
-  }, [targetUserId])
+  }, [routeParam, myUserId])
 
   const displayName = user?.username || '---'
   const handle = user?.username ? `u/${user.username}` : '---'
@@ -103,8 +131,9 @@ export default function ProfilePage() {
 
   async function handleShare() {
     try {
-      const url = targetUserId
-        ? `${window.location.origin}/profile/${targetUserId}`
+      const shareKey = user?.username || resolvedUserId || myUserId
+      const url = shareKey
+        ? `${window.location.origin}/profile/${encodeURIComponent(shareKey)}`
         : `${window.location.origin}/profile`
       await navigator.clipboard.writeText(url)
       setShareStatus('Profile link copied.')
@@ -219,12 +248,6 @@ export default function ProfilePage() {
             </div>
 
             <div className="profile-actions">
-              {isOwnProfile && (
-                <Link className="interactable button profile-actions__create" to="/post/create">
-                  <span aria-hidden="true">+</span>
-                  Create Post
-                </Link>
-              )}
               <button
                 className="profile-actions__share"
                 type="button"
