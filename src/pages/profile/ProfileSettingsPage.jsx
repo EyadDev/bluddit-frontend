@@ -1,4 +1,4 @@
-// Profile settings page - edits account, profile, and viewing preferences
+// Profile settings page
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { GetCurrentUserId } from '../../api/AuthAPI'
@@ -11,24 +11,19 @@ import TextField from '../../components/TextField'
 const tabs = [
   { id: 'account', label: 'Account' },
   { id: 'profile', label: 'Profile' },
-  { id: 'preferences', label: 'Preferences' },
 ]
 
 const initialForm = {
-  email: '',
   username: '',
   displayName: '',
   about: '',
   currentPassword: '',
   password: '',
   confirmPassword: '',
-  autoplay: false,
-  emailUpdates: false,
 }
 
 const IMAGE_LIMITS = {
   avatar: { width: 512, height: 512, label: 'Profile picture' },
-  banner: { width: 1600, height: 640, label: 'Banner' },
 }
 
 function readImageFile(file, maxWidth, maxHeight) {
@@ -91,16 +86,9 @@ function SettingsRow({ label, description, controlId, children }) {
 
 function validate(tab, form) {
   const errors = {}
-  const email = form.email.trim()
   const username = form.username.trim()
 
   if (tab === 'account') {
-    if (!email) {
-      errors.email = 'Email is required.'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errors.email = 'Enter a valid email address.'
-    }
-
     if (form.currentPassword || form.password || form.confirmPassword) {
       if (!form.currentPassword) {
         errors.currentPassword = 'Enter your current password.'
@@ -143,7 +131,7 @@ export default function ProfileSettingsPage() {
   const [imageStatus, setImageStatus] = useState('')
   const [imageError, setImageError] = useState('')
   const [userId, setUserId] = useState('')
-  const { avatar, banner } = useProfileAssets()
+  const { avatar } = useProfileAssets()
 
   // Load the logged-in user's username and bio into the settings form
   useEffect(() => {
@@ -282,7 +270,7 @@ export default function ProfileSettingsPage() {
           <header className="settings-panel__header">
             <div>
               <h1 id="settings-heading">Settings</h1>
-              <p>Manage your account, profile, and viewing preferences.</p>
+              <p>Manage your account and profile.</p>
             </div>
             <Link className="settings-panel__back" to="/profile">
               Back to profile
@@ -318,29 +306,6 @@ export default function ProfileSettingsPage() {
                   <p className="settings-section__description">
                     These details are used to sign in and secure your account.
                   </p>
-
-                  <SettingsRow
-                    label="Email address"
-                    description="Used for login and account recovery."
-                    controlId="settings-email"
-                  >
-                    <TextField
-                      id="settings-email"
-                      className="settings-input"
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      aria-invalid={errors.email ? 'true' : undefined}
-                      aria-describedby={errors.email ? 'settings-email-error' : undefined}
-                    />
-                    {errors.email && (
-                      <p className="settings-error" id="settings-email-error" role="alert">
-                        {errors.email}
-                      </p>
-                    )}
-                  </SettingsRow>
 
                   <SettingsRow
                     label="Password"
@@ -419,51 +384,12 @@ export default function ProfileSettingsPage() {
               {activeTab === 'profile' && (
                 <>
                   <section className="settings-section">
-                    <h2>Profile images</h2>
+                    <h2>Profile picture</h2>
                     <p className="settings-section__description">
-                      Choose the banner and profile picture shown on your profile. Images are saved
-                      in this browser.
+                      Choose the profile picture shown on your profile. The image is saved in this browser.
                     </p>
 
                     <div className="settings-media">
-                      <div className="settings-media__item">
-                        <div
-                          className="settings-media__banner"
-                          style={banner ? { backgroundImage: `url("${banner}")` } : undefined}
-                        >
-                          {!banner && (
-                            <span className="settings-media__empty">No banner selected</span>
-                          )}
-                        </div>
-                        <div className="settings-media__meta">
-                          <div>
-                            <span className="settings-media__title">Banner</span>
-                            <span className="settings-media__description">
-                              Appears at the top of your profile card.
-                            </span>
-                          </div>
-                          <div className="settings-media__actions">
-                            <label className="interactable button settings-media__upload">
-                              Change banner
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(event) => handleImageChange(event, 'banner')}
-                              />
-                            </label>
-                            {banner && (
-                              <button
-                                className="settings-media__remove"
-                                type="button"
-                                onClick={() => handleImageRemove('banner')}
-                              >
-                                Remove
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
                       <div className="settings-media__item">
                         <div className="settings-media__identity">
                           <span className="settings-media__avatar">
@@ -580,46 +506,7 @@ export default function ProfileSettingsPage() {
                 </>
               )}
 
-              {activeTab === 'preferences' && (
-                <section className="settings-section">
-                  <h2>Viewing preferences</h2>
-                  <p className="settings-section__description">
-                    Choose how Bluddit looks and behaves for you.
-                  </p>
 
-                  <SettingsRow
-                    label="Autoplay media"
-                    description="Play videos automatically while you browse."
-                  >
-                    <label className="settings-toggle">
-                      <input
-                        type="checkbox"
-                        name="autoplay"
-                        checked={form.autoplay}
-                        onChange={handleChange}
-                        aria-label="Autoplay media"
-                      />
-                      <span className="settings-toggle__track" aria-hidden="true" />
-                    </label>
-                  </SettingsRow>
-
-                  <SettingsRow
-                    label="Email updates"
-                    description="Receive occasional updates about Bluddit."
-                  >
-                    <label className="settings-toggle">
-                      <input
-                        type="checkbox"
-                        name="emailUpdates"
-                        checked={form.emailUpdates}
-                        onChange={handleChange}
-                        aria-label="Email updates"
-                      />
-                      <span className="settings-toggle__track" aria-hidden="true" />
-                    </label>
-                  </SettingsRow>
-                </section>
-              )}
             </div>
 
             <div className="settings-actions">

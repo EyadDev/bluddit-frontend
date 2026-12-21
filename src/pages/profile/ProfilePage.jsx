@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { GetUserData, GetUserPosts, GetUserVotes, GetUsers } from '../../api/UserAPI'
 import { GetPostData } from '../../api/PostAPI'
 import { GetCurrentUserId } from '../../api/AuthAPI'
@@ -24,14 +24,6 @@ const EMPTY_MESSAGES = {
   downvoted: "You haven't downvoted anything yet.",
 }
 
-function ProfileImageLink({ isOwnProfile, to, label, children, ...props }) {
-  if (isOwnProfile) {
-    return <Link {...props} to={to} aria-label={label}>{children}</Link>
-  }
-
-  return <div {...props}>{children}</div>
-}
-
 export default function ProfilePage() {
   const { id: routeParam } = useParams()
   const myUserId = GetCurrentUserId()
@@ -48,8 +40,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const { avatar, banner } = useProfileAssets()
-  const settingsPath = '/profile/settings?tab=profile'
+  const { avatar } = useProfileAssets()
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? 'Overview'
   const isOwnProfile = Boolean(
     !routeParam || routeParam === myUserId ||
@@ -321,29 +312,6 @@ export default function ProfilePage() {
 
           <aside className="profile-sidebar">
             <section className="profile-card" aria-label={`About ${displayName}`}>
-              <ProfileImageLink
-                className={`profile-card__banner${isOwnProfile && banner ? ' has-image' : ''}`}
-                isOwnProfile={isOwnProfile}
-                to={settingsPath}
-                label="Change profile banner"
-                style={isOwnProfile && banner ? { backgroundImage: `url("${banner}")` } : undefined}
-              >
-                {isOwnProfile && (
-                  <span className="profile-card__banner-edit" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 20h4L20 8l-4-4L4 16v4Z" />
-                    </svg>
-                  </span>
-                )}
-              </ProfileImageLink>
-
               <div className="profile-card__header">
                 <div className="profile-card__avatar">
                   <UserAvatar
@@ -361,10 +329,6 @@ export default function ProfilePage() {
               </div>
 
               <div className="profile-card__stats">
-                <div className="profile-stat profile-stat--wide">
-                  <span className="profile-stat__value">---</span>
-                  <span className="profile-stat__label">followers</span>
-                </div>
                 <div className="profile-stat">
                   <span className="profile-stat__value">---</span>
                   <span className="profile-stat__label">Karma</span>

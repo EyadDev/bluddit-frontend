@@ -2,23 +2,21 @@ import { useSyncExternalStore } from 'react'
 
 const STORAGE_KEYS = {
   avatar: 'bluddit:profile-avatar',
-  banner: 'bluddit:profile-banner',
 }
 
 const listeners = new Set()
 
 function readStoredAssets() {
   if (typeof window === 'undefined') {
-    return { avatar: '', banner: '' }
+    return { avatar: '' }
   }
 
   try {
     return {
       avatar: window.localStorage.getItem(STORAGE_KEYS.avatar) || '',
-      banner: window.localStorage.getItem(STORAGE_KEYS.banner) || '',
     }
   } catch {
-    return { avatar: '', banner: '' }
+    return { avatar: '' }
   }
 }
 

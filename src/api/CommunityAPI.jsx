@@ -144,6 +144,7 @@ export async function DeleteCommunity(id){
 export async function CreateCommunity(name, description, {
     bannerImage,
     profileImage,
+    rulesList,
 } = {}){
         const token = sessionStorage.getItem("authToken");
         if (!token) throw new Error("Log in to create a community.");
@@ -152,6 +153,7 @@ export async function CreateCommunity(name, description, {
         if (description !== undefined && description !== null) formData.append("description", description);
         if (bannerImage) formData.append("bannerImage", bannerImage);
         if (profileImage) formData.append("profileImage", profileImage);
+        if (Array.isArray(rulesList)) rulesList.forEach((rule) => formData.append("rulesList", rule));
 
         const response = await fetch(`${API_URL}/communities`, {
             method: "POST",

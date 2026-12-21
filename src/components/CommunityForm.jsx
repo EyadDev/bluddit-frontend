@@ -84,7 +84,9 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
         return
       }
 
-      const newId = await CreateCommunity(form.name.trim(), form.description.trim())
+      const newId = await CreateCommunity(form.name.trim(), form.description.trim(), {
+        rulesList: form.rules.map((rule) => rule.trim()),
+      })
 
       if (!newId) {
         setStatus('Could not create community.')
@@ -180,31 +182,29 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
                     </p>
                   )}
                 </div>
-                {isEdit && (
-                  <div className="community-form__field">
-                    <h2>Community rules</h2>
-                    {form.rules.map((rule, index) => (
-                      <div key={index}>
-                        <label htmlFor={`community-rule-${index}`}>Rule {index + 1}</label>
-                        <TextField
-                          id={`community-rule-${index}`}
-                          value={rule}
-                          maxLength={500}
-                          onChange={(event) => setForm((current) => ({
-                            ...current, rules: current.rules.map((r, i) => i === index ? event.target.value : r),
-                          }))}
-                        />
-                        <button type="button" onClick={() => setForm((current) => ({
-                          ...current, rules: current.rules.filter((_, i) => i !== index),
-                        }))}>Remove</button>
-                      </div>
-                    ))}
-                    <button type="button" disabled={form.rules.length >= 20} onClick={() =>
-                      setForm((current) => ({ ...current, rules: [...current.rules, ''] }))
-                    }>Add rule</button>
-                    {errors.rules && <p role="alert">{errors.rules}</p>}
-                  </div>
-                )}
+                <div className="community-form__field">
+                  <h2>Community rules and guidelines</h2>
+                  {form.rules.map((rule, index) => (
+                    <div key={index}>
+                      <label htmlFor={`community-rule-${index}`}>Rule {index + 1}</label>
+                      <TextField
+                        id={`community-rule-${index}`}
+                        value={rule}
+                        maxLength={500}
+                        onChange={(event) => setForm((current) => ({
+                          ...current, rules: current.rules.map((r, i) => i === index ? event.target.value : r),
+                        }))}
+                      />
+                      <button type="button" onClick={() => setForm((current) => ({
+                        ...current, rules: current.rules.filter((_, i) => i !== index),
+                      }))}>Remove</button>
+                    </div>
+                  ))}
+                  <button type="button" disabled={form.rules.length >= 20} onClick={() =>
+                    setForm((current) => ({ ...current, rules: [...current.rules, ''] }))
+                  }>Add rule</button>
+                  {errors.rules && <p role="alert">{errors.rules}</p>}
+                </div>
               </section>
 
               {status && (
