@@ -165,6 +165,19 @@ export default function PostPage() {
     }
   }
 
+  async function handleReplyCreated() {
+    const refreshedComments = await GetPostComments(id)
+    if (!Array.isArray(refreshedComments)) {
+      setCommentError('Your reply was posted, but comments could not be refreshed.')
+      return
+    }
+
+    const currentUserId = GetCurrentUserId()
+    const votes = currentUserId ? await GetUserVotes(currentUserId) : []
+    setComments(addUserVotesToComments(refreshedComments, Array.isArray(votes) ? votes : []))
+    setCommentError('')
+  }
+
   async function handleDeletePost() {
     if (!post?.id || isDeletingPost) return
 
@@ -349,6 +362,8 @@ export default function PostPage() {
                     comment={comment}
                     communityOwnerId={community?.ownerId}
                     onCommentDeleted={handleCommentDeleted}
+                    onReplyCreated={handleReplyCreated}
+                    postId={post?.id}
                   />
                 ))
               ) : (

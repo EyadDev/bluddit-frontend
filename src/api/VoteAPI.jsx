@@ -16,11 +16,11 @@ function getAuthHeaders(includeJson = false){
     };
 }
 
-export async function CreateVote(postId, value){
+export async function CreateVote(postId, value, commentId = null){
     const response = await fetch(`${API_URL}/votes`, {
         method: "POST",
         headers: getAuthHeaders(true),
-        body: JSON.stringify({ postId, value }),
+        body: JSON.stringify(commentId == null ? { postId, value } : { postId, commentId, value }),
     });
 
     if (!response.ok) throw new Error(`Vote creation failed: ${response.status}`);

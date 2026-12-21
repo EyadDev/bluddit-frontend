@@ -15,30 +15,6 @@ const ADS = [
     url: 'https://save-walt.onrender.com/',
   },
   {
-    name: 'Spinning Rat',
-    url: 'https://spinningrat.online/',
-  },
-  {
-    name: 'Endless Horse',
-    url: 'https://endless.horse/',
-  },
-  {
-    name: 'Cat Bounce',
-    url: 'https://cat-bounce.com/',
-  },
-  {
-    name: 'Windows 93',
-    url: 'https://www.windows93.net/',
-  },
-  {
-    name: 'Eel Slap',
-    url: 'https://eelslap.com/',
-  },
-  {
-    name: 'Rotating Sandwiches',
-    url: 'https://rotatingsandwiches.com/',
-  },
-  {
     name: 'Bluddit',
     url: '/?embed=1',
   },

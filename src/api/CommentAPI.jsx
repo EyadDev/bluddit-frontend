@@ -75,12 +75,16 @@ export async function UpdateComment(id, postId, content){
         });
 
         if (!response.ok) {
-            const data = await response.json();
-            throw new Error(data.message || `Comment update failed: ${response.status}`);
+            const responseText = await response.text();
+            const data = responseText ? JSON.parse(responseText) : null;
+            throw new Error(data?.message || `Comment update failed: ${response.status}`);
         }
+
+        return true;
     }
     catch(e){
         console.log(e);
+        return null;
     }
 }
 

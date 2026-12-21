@@ -5,17 +5,31 @@ import ThreadLine from './ThreadLine'
 import UserAvatar from './UserAvatar'
 import { GetUserData } from '../api/UserAPI'
 import { GetCurrentUserId } from '../api/AuthAPI'
-import { DeleteComment } from '../api/CommentAPI'
+import { CreateComment, DeleteComment, UpdateComment } from '../api/CommentAPI'
+import TextField from './TextField'
+import Button from './Button'
 
 export default function CommentCard({
   comment,
   communityOwnerId,
   onCommentDeleted,
+  onReplyCreated,
+  postId: parentPostId,
   replyDepth = 0,
 }) {
   const [authorData, setAuthorData] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [commentContent, setCommentContent] = useState(comment.content ?? comment.body ?? '')
+  const [editContent, setEditContent] = useState(comment.content ?? comment.body ?? '')
+  const [isEditing, setIsEditing] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [replyDraft, setReplyDraft] = useState('')
+  const [isReplying, setIsReplying] = useState(false)
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false)
+  const [replyError, setReplyError] = useState('')
+  const postId = comment.postId ?? parentPostId
   const hasReplies = Boolean(comment.replies?.length)
   const showThreadLine = replyDepth > 0 || hasReplies
   const authorName = typeof comment.author === 'string'
@@ -48,6 +62,95 @@ export default function CommentCard({
       ignore = true
     }
   }, [comment.authorId])
+
+  function startEditing() {
+    setIsReplying(false)
+    setReplyError('')
+    setEditContent(commentContent)
+    setEditError('')
+    setIsEditing(true)
+  }
+
+  function cancelEditing() {
+    setEditContent(commentContent)
+    setEditError('')
+    setIsEditing(false)
+  }
+
+  function startReplying() {
+    setIsEditing(false)
+    setEditError('')
+    setReplyDraft('')
+    setReplyError('')
+    setIsReplying(true)
+  }
+
+  function cancelReplying() {
+    setReplyDraft('')
+    setReplyError('')
+    setIsReplying(false)
+  }
+
+  async function handleReplyKeyDown(event) {
+    if (event.key !== 'Enter') return
+
+    event.preventDefault()
+    if (isSubmittingReply) return
+
+    const content = replyDraft.trim()
+    if (!content) return
+
+    if (!GetCurrentUserId()) {
+      setReplyError('Log in to reply.')
+      return
+    }
+    if (!postId) {
+      setReplyError('Could not determine which post this reply belongs to.')
+      return
+    }
+
+    setReplyError('')
+    setIsSubmittingReply(true)
+    try {
+      const createdCommentId = await CreateComment(postId, content, comment.id)
+      if (createdCommentId == null) {
+        setReplyError('Could not post your reply. Please try again.')
+        return
+      }
+
+      setReplyDraft('')
+      setIsReplying(false)
+      await onReplyCreated?.()
+    } catch (error) {
+      setReplyError(error instanceof Error ? error.message : 'Could not post your reply.')
+    } finally {
+      setIsSubmittingReply(false)
+    }
+  }
+
+  async function handleEditKeyDown(event) {
+    if (event.key !== 'Enter') return
+
+    event.preventDefault()
+    if (isSaving) return
+
+    const content = editContent.trim()
+    if (!content) {
+      setEditError('Comment cannot be empty.')
+      return
+    }
+
+    setIsSaving(true)
+    setEditError('')
+    const updated = await UpdateComment(comment.id, postId, content)
+    if (updated) {
+      setCommentContent(content)
+      setIsEditing(false)
+    } else {
+      setEditError('Could not save your comment. Please try again.')
+    }
+    setIsSaving(false)
+  }
 
   async function handleDeleteComment() {
     if (isDeleting) return
@@ -98,22 +201,77 @@ export default function CommentCard({
           <time dateTime={createdAt}>{displayDate}</time>
         </div>
 
-        <p className="comment-card__body">{comment.content ?? comment.body}</p>
-
-        <PostActions
-          positiveVotes={comment.positiveVotes ?? comment.upvotes ?? 0}
-          negativeVotes={comment.negativeVotes ?? comment.downvotes ?? 0}
-          replyCount={comment.replyCount ?? comment.replies?.length ?? 0}
-          itemType="comment"
-          entityId={comment.id}
-          canEdit={isCommentAuthor}
-          canDelete={isCommentAuthor || isCommunityOwner}
-          onDelete={handleDeleteComment}
-          isDeleting={isDeleting}
-          initialVote={comment.currentUserVote ?? 0}
-          initialVoteId={comment.currentUserVoteId}
-        />
-        {deleteError && <p role="alert">{deleteError}</p>}
+        {isEditing ? (
+          <>
+            <TextField
+              className="comment-card__edit-input"
+              placeholder="Edit comment"
+              value={editContent}
+              onChange={(event) => {
+                setEditContent(event.target.value)
+                setEditError('')
+              }}
+              onKeyDown={handleEditKeyDown}
+              disabled={isSaving}
+              autoFocus
+            />
+            <div className="comment-card__edit-actions">
+              <Button
+                text="Cancel"
+                type="button"
+                onClick={cancelEditing}
+                disabled={isSaving}
+              />
+            </div>
+            {editError && <p role="alert">{editError}</p>}
+          </>
+        ) : (
+          <>
+            <p className="comment-card__body">{commentContent}</p>
+            <PostActions
+              positiveVotes={comment.positiveVotes ?? comment.upvotes ?? 0}
+              negativeVotes={comment.negativeVotes ?? comment.downvotes ?? 0}
+              replyCount={comment.replyCount ?? comment.replies?.length ?? 0}
+              itemType="comment"
+              entityId={comment.id}
+              postId={postId}
+              canEdit={isCommentAuthor}
+              canDelete={isCommentAuthor || isCommunityOwner}
+              onEdit={startEditing}
+              onReply={startReplying}
+              onDelete={handleDeleteComment}
+              isDeleting={isDeleting}
+              initialVote={comment.currentUserVote ?? 0}
+              initialVoteId={comment.currentUserVoteId}
+            />
+            {deleteError && <p role="alert">{deleteError}</p>}
+            {isReplying && (
+              <>
+                <TextField
+                  className="comment-card__edit-input"
+                  placeholder="Write a reply..."
+                  value={replyDraft}
+                  onChange={(event) => {
+                    setReplyDraft(event.target.value)
+                    setReplyError('')
+                  }}
+                  onKeyDown={handleReplyKeyDown}
+                  disabled={isSubmittingReply}
+                  autoFocus
+                />
+                <div className="comment-card__edit-actions">
+                  <Button
+                    text="Cancel"
+                    type="button"
+                    onClick={cancelReplying}
+                    disabled={isSubmittingReply}
+                  />
+                </div>
+                {replyError && <p role="alert">{replyError}</p>}
+              </>
+            )}
+          </>
+        )}
       </div>
 
       {hasReplies && (
@@ -124,6 +282,8 @@ export default function CommentCard({
               comment={reply}
               communityOwnerId={communityOwnerId}
               onCommentDeleted={onCommentDeleted}
+              onReplyCreated={onReplyCreated}
+              postId={postId}
               replyDepth={replyDepth + 1}
             />
           ))}
