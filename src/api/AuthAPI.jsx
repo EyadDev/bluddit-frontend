@@ -1,3 +1,4 @@
+import { API_URL } from "./config";
 export async function Login(username, password){
     try{
         const response = await fetch(`${API_URL}/auth/login`, {

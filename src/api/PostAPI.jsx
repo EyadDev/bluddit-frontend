@@ -1,3 +1,5 @@
+import { API_URL } from "./config";
+
 export async function GetPosts(sortBy, order, num){
     try{
         const query = new URLSearchParams();
@@ -7,7 +9,7 @@ export async function GetPosts(sortBy, order, num){
         if (num !== undefined && num !== null) query.append("num", num);
 
         const queryString = query.toString();
-        const url = `https://localhost:7100/posts${queryString ? `?${queryString}` : ""}`;
+        const url = `${API_URL}/posts${queryString ? `?${queryString}` : ""}`;
         const response = await fetch(url);
         const data = await response.json();
 
@@ -23,7 +25,7 @@ export async function GetPosts(sortBy, order, num){
 
 export async function GetPostData(id){
     try{
-        const response = await fetch(`https://localhost:7100/posts/${encodeURIComponent(id)}`);
+        const response = await fetch(`${API_URL}/posts/${encodeURIComponent(id)}`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get post: ${response.status}`);
@@ -42,7 +44,7 @@ export async function SearchPosts(name, num){
 
         if (num !== undefined && num !== null) query.append("num", num);
 
-        const response = await fetch(`https://localhost:7100/posts/search?${query.toString()}`);
+        const response = await fetch(`${API_URL}/posts/search?${query.toString()}`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Post search failed: ${response.status}`);
@@ -57,7 +59,7 @@ export async function SearchPosts(name, num){
 
 export async function GetPostVotes(id){
     try{
-        const response = await fetch(`https://localhost:7100/posts/${encodeURIComponent(id)}/votes`);
+        const response = await fetch(`${API_URL}/posts/${encodeURIComponent(id)}/votes`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get post votes: ${response.status}`);
@@ -73,7 +75,7 @@ export async function GetPostVotes(id){
 export async function CreatePost(communityId, title, body){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/posts`, {
+        const response = await fetch(`${API_URL}/posts`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -96,7 +98,7 @@ export async function CreatePost(communityId, title, body){
 export async function UpdatePost(id, title, body){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/posts/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/posts/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -119,7 +121,7 @@ export async function UpdatePost(id, title, body){
 export async function DeletePost(id){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/posts/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/posts/${encodeURIComponent(id)}`, {
             method: "DELETE",
             headers: { Authorization: `Bearer ${token}` },
         });

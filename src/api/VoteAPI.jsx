@@ -1,7 +1,9 @@
+import { API_URL } from "./config";
+
 export async function CreateVote(postId, value){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/votes`, {
+        const response = await fetch(`${API_URL}/votes`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -24,7 +26,7 @@ export async function CreateVote(postId, value){
 export async function UpdateVote(id, voteId, value){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/votes/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -46,7 +48,7 @@ export async function UpdateVote(id, voteId, value){
 export async function DeleteVote(id){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/votes/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/votes/${encodeURIComponent(id)}`, {
             method: "DELETE",
             headers: { Authorization: `Bearer ${token}` },
         });

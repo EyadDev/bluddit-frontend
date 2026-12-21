@@ -1,3 +1,4 @@
+import { API_URL } from "./config";
 import { Login } from "./AuthAPI";
 
 export async function GetUsers(sortBy, order, num){
@@ -9,7 +10,7 @@ export async function GetUsers(sortBy, order, num){
         if (num !== undefined && num !== null) query.append("num", num);
 
         const queryString = query.toString();
-        const url = `https://localhost:7100/users${queryString ? `?${queryString}` : ""}`;
+        const url = `${API_URL}/users${queryString ? `?${queryString}` : ""}`;
         const response = await fetch(url);
         const data = await response.json();
 
@@ -25,7 +26,7 @@ export async function GetUsers(sortBy, order, num){
 
 export async function GetUserData(id){
     try{
-        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}`);
+        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get user: ${response.status}`);
@@ -45,7 +46,7 @@ export async function GetUserPosts(id, num){
         if (num !== undefined && num !== null) query.append("num", num);
 
         const queryString = query.toString();
-        const url = `https://localhost:7100/users/${encodeURIComponent(id)}/posts${queryString ? `?${queryString}` : ""}`;
+        const url = `${API_URL}/users/${encodeURIComponent(id)}/posts${queryString ? `?${queryString}` : ""}`;
         const response = await fetch(url);
         const data = await response.json();
 
@@ -61,7 +62,7 @@ export async function GetUserPosts(id, num){
 
 export async function GetUserVotes(id){
     try{
-        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}/votes`);
+        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}/votes`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get user votes: ${response.status}`);
@@ -76,7 +77,7 @@ export async function GetUserVotes(id){
 
 export async function Register(username, password){
     try{
-        const response = await fetch(`https://localhost:7100/users`, {
+        const response = await fetch(`${API_URL}/users`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password }),
@@ -96,7 +97,7 @@ export async function Register(username, password){
 export async function UpdateUser(id, username, biography){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -119,7 +120,7 @@ export async function UpdateUser(id, username, biography){
 export async function ChangeUserPassword(id, currentPassword, newPassword){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}/password`, {
+        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}/password`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -142,7 +143,7 @@ export async function ChangeUserPassword(id, currentPassword, newPassword){
 export async function DeleteUser(id){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/users/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`, {
             method: "DELETE",
             headers: { Authorization: `Bearer ${token}` },
         });

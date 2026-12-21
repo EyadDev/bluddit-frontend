@@ -1,3 +1,5 @@
+import { API_URL } from "./config";
+
 export async function GetCommunities(sortBy, order, num){
     try{
         const query = new URLSearchParams();
@@ -7,7 +9,7 @@ export async function GetCommunities(sortBy, order, num){
         if (num !== undefined && num !== null) query.append("num", num);
 
         const queryString = query.toString();
-        const url = `https://localhost:7100/communities${queryString ? `?${queryString}` : ""}`;
+        const url = `${API_URL}/communities${queryString ? `?${queryString}` : ""}`;
         const response = await fetch(url);
         const data = await response.json();
 
@@ -23,7 +25,7 @@ export async function GetCommunities(sortBy, order, num){
 
 export async function GetCommunityData(id){
     try{
-        const response = await fetch(`https://localhost:7100/communities/${encodeURIComponent(id)}`);
+        const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get community (${response.status})`);
@@ -34,12 +36,12 @@ export async function GetCommunityData(id){
         console.log(e);
         return null;
     }
-}   
+}
 
 export async function UpdateCommunity(id, name, description){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/communities/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -61,7 +63,7 @@ export async function UpdateCommunity(id, name, description){
 export async function DeleteCommunity(id){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/communities/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`, {
             method: "DELETE",
             headers: { Authorization: `Bearer ${token}` },
         });
@@ -78,18 +80,20 @@ export async function DeleteCommunity(id){
 }
 
 export async function CreateCommunity(name, description){
-    try
-    {
+    try{
         const token = sessionStorage.getItem("authToken");
 
-        const response = await fetch(`https://localhost:7100/communities`, {
+        const response = await fetch(`${API_URL}/communities`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`,},
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
             body: JSON.stringify({ name, description }),
         });
-    
+
         const data = await response.json();
-    
+
         if (!response.ok) throw new Error(data.message || `Community creation failed: ${response.status}`);
 
         return data.id;

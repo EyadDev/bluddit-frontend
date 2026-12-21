@@ -1,3 +1,5 @@
+import { API_URL } from "./config";
+
 export async function GetComments(sortBy, order, num){
     try{
         const query = new URLSearchParams();
@@ -7,7 +9,7 @@ export async function GetComments(sortBy, order, num){
         if (num !== undefined && num !== null) query.append("num", num);
 
         const queryString = query.toString();
-        const url = `https://localhost:7100/comments${queryString ? `?${queryString}` : ""}`;
+        const url = `${API_URL}/comments${queryString ? `?${queryString}` : ""}`;
         
         const response = await fetch(url);
         const data = await response.json();
@@ -24,7 +26,7 @@ export async function GetComments(sortBy, order, num){
 
 export async function GetCommentData(id){
     try{
-        const response = await fetch(`https://localhost:7100/comments/${encodeURIComponent(id)}`);
+        const response = await fetch(`${API_URL}/comments/${encodeURIComponent(id)}`);
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.message || `Failed to get comment: ${response.status}`);
@@ -40,7 +42,7 @@ export async function GetCommentData(id){
 export async function CreateComment(postId, content, parentId = null){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/comments`, {
+        const response = await fetch(`${API_URL}/comments`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -63,7 +65,7 @@ export async function CreateComment(postId, content, parentId = null){
 export async function UpdateComment(id, postId, content){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/comments/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/comments/${encodeURIComponent(id)}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -85,7 +87,7 @@ export async function UpdateComment(id, postId, content){
 export async function DeleteComment(id){
     try{
         const token = sessionStorage.getItem("authToken");
-        const response = await fetch(`https://localhost:7100/comments/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${API_URL}/comments/${encodeURIComponent(id)}`, {
             method: "DELETE",
             headers: { Authorization: `Bearer ${token}` },
         });
