@@ -1,5 +1,3 @@
-import { useNavigate } from 'react-router-dom';
-
 export async function GetCommunities(sortBy, order, num){
     try{
         const query = new URLSearchParams();
@@ -80,8 +78,6 @@ export async function DeleteCommunity(id){
 }
 
 export async function CreateCommunity(name, description){
-    const navigate = useNavigate();
-
     try
     {
         const token = sessionStorage.getItem("authToken");
