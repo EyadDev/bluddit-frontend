@@ -1,8 +1,5 @@
-import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import PostCard from '../../components/PostCard'
 import CommunityAvatar from '../../components/CommunityAvatar'
-import DropDown from '../../components/DropDown'
 import '../../styles/community.css'
 import '../../styles/search.css'
 
@@ -10,7 +7,6 @@ export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
   const activeTab = searchParams.get('tab') || 'all'
-  const [sortBy, setSortBy] = useState('Top')
 
   function handleTabChange(nextTab) {
     const nextParams = {}
@@ -33,7 +29,7 @@ export default function SearchPage() {
   const normalized = query.trim().toLowerCase()
 
   const matchingCommunities = []
-  const matchingPosts = []
+  const matchingUsers = []
 
   return (
     <div className="page-shell search-page">
@@ -49,17 +45,17 @@ export default function SearchPage() {
             </button>
             <button
               type="button"
-              className={`interactable button${activeTab === 'popular' ? ' is-selected' : ''}`}
-              onClick={() => handleTabChange('popular')}
-            >
-              Popular Posts
-            </button>
-            <button
-              type="button"
               className={`interactable button${activeTab === 'communities' ? ' is-selected' : ''}`}
               onClick={() => handleTabChange('communities')}
             >
               Communities ({matchingCommunities.length})
+            </button>
+            <button
+              type="button"
+              className={`interactable button${activeTab === 'users' ? ' is-selected' : ''}`}
+              onClick={() => handleTabChange('users')}
+            >
+              Users ({matchingUsers.length})
             </button>
           </div>
         </div>
@@ -94,25 +90,28 @@ export default function SearchPage() {
           </section>
         )}
 
-        {(activeTab === 'all' || activeTab === 'popular') && (
-          <section className="search-page__section" aria-label="Posts">
-            <div className="search-page__posts-header">
-              <h2 className="search-page__section-title">
-                {normalized ? `Posts matching "${query}"` : 'Popular Posts'}
-              </h2>
-              <DropDown
-                options={['Top', 'New']}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              />
-            </div>
+        {(activeTab === 'all' || activeTab === 'users') && (
+          <section className="search-page__section" aria-label="Users">
+            <h2 className="search-page__section-title">
+              {normalized ? `Users matching "${query}"` : 'Explore Users'}
+            </h2>
 
-            {matchingPosts.length === 0 ? (
-              <p className="search-page__empty">No matching posts found.</p>
+            {matchingUsers.length === 0 ? (
+              <p className="search-page__empty">No matching users found.</p>
             ) : (
-              <div className="community-feed">
-                {matchingPosts.map((post) => (
-                  <PostCard key={post.id} post={post} />
+              <div className="search-page__communities">
+                {matchingUsers.map((user) => (
+                  <Link
+                    key={user.id}
+                    to={`/profile/${user.id}`}
+                    className="search-community-card"
+                  >
+                    <CommunityAvatar />
+                    <div className="search-community-card__info">
+                      <h3>u/{user.username}</h3>
+                      {user.bio && <p>{user.bio}</p>}
+                    </div>
+                  </Link>
                 ))}
               </div>
             )}

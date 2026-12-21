@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import CommunityAvatar from '../../components/CommunityAvatar'
 import CommunitySidebar from '../../components/CommunitySidebar'
 import DropDown from '../../components/DropDown'
