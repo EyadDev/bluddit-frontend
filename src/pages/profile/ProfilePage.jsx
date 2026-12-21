@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { GetUserData, GetUserPosts, GetUserVotes } from '../../api/UserAPI'
+import { GetCurrentUserId } from '../../api/AuthAPI'
 import Button from '../../components/Button'
 import PostCard from '../../components/PostCard'
 import UserAvatar from '../../components/UserAvatar'
@@ -22,24 +23,17 @@ const EMPTY_MESSAGES = {
   downvoted: "You haven't downvoted anything yet.",
 }
 
-// Read the logged-in user's ID from the JWT stored in sessionStorage
-function getLoggedInUserId() {
-  try {
-    const token = sessionStorage.getItem('authToken')
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const payload = JSON.parse(
-      atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '='))
-    )
-    const key = Object.keys(payload).find((name) => /nameidentifier|nameid/i.test(name))
-    return key ? payload[key] : ''
-  } catch {
-    return ''
+function ProfileImageLink({ isOwnProfile, to, label, children, ...props }) {
+  if (isOwnProfile) {
+    return <Link {...props} to={to} aria-label={label}>{children}</Link>
   }
+
+  return <div {...props}>{children}</div>
 }
 
 export default function ProfilePage() {
   const { id: routeUserId } = useParams()
-  const myUserId = getLoggedInUserId()
+  const myUserId = GetCurrentUserId()
   const targetUserId = routeUserId || myUserId
   const isOwnProfile = !routeUserId || String(routeUserId) === String(myUserId)
 
@@ -166,28 +160,13 @@ export default function ProfilePage() {
         <div className="profile-page__layout">
           <div className="profile-main">
             <header className="profile-header">
-              <Link
-                className="profile-header__avatar"
-                to={settingsPath}
-                aria-label="Change profile picture"
-              >
-                <UserAvatar src={isOwnProfile ? avatar || undefined : undefined} alt={`${displayName} avatar`} />
-                {isOwnProfile && (
-                  <span className="profile-header__avatar-badge" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 7h3l2-2h6l2 2h3v12H4V7Z" />
-                      <circle cx="12" cy="13" r="3.5" />
-                    </svg>
-                  </span>
-                )}
-              </Link>
+              <div className="profile-header__avatar">
+                <UserAvatar
+                  src={(isOwnProfile && avatar) || user?.profileImage || user?.profileImageUrl}
+                  alt={`${displayName} avatar`}
+                  preview
+                />
+              </div>
               <div>
                 <h1>{displayName}</h1>
                 <p className="profile-header__handle">{handle}</p>
@@ -276,10 +255,11 @@ export default function ProfilePage() {
 
           <aside className="profile-sidebar">
             <section className="profile-card" aria-label={`About ${displayName}`}>
-              <Link
+              <ProfileImageLink
                 className={`profile-card__banner${isOwnProfile && banner ? ' has-image' : ''}`}
+                isOwnProfile={isOwnProfile}
                 to={settingsPath}
-                aria-label="Change profile banner"
+                label="Change profile banner"
                 style={isOwnProfile && banner ? { backgroundImage: `url("${banner}")` } : undefined}
               >
                 {isOwnProfile && (
@@ -296,31 +276,16 @@ export default function ProfilePage() {
                     </svg>
                   </span>
                 )}
-              </Link>
+              </ProfileImageLink>
 
               <div className="profile-card__header">
-                <Link
-                  className="profile-card__avatar"
-                  to={settingsPath}
-                  aria-label="Change profile picture"
-                >
-                  <UserAvatar src={isOwnProfile ? avatar || undefined : undefined} alt={`${displayName} avatar`} />
-                  {isOwnProfile && (
-                    <span className="profile-card__avatar-badge" aria-hidden="true">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M4 7h3l2-2h6l2 2h3v12H4V7Z" />
-                        <circle cx="12" cy="13" r="3.5" />
-                      </svg>
-                    </span>
-                  )}
-                </Link>
+                <div className="profile-card__avatar">
+                  <UserAvatar
+                    src={(isOwnProfile && avatar) || user?.profileImage || user?.profileImageUrl}
+                    alt={`${displayName} avatar`}
+                    preview
+                  />
+                </div>
                 <h2>{displayName}</h2>
                 <p className="profile-card__handle">{handle}</p>
                 {biography && <p className="profile-card__bio">{biography}</p>}

@@ -55,7 +55,7 @@ export default function CommentCard({ comment, communityOwnerId, replyDepth = 0 
       <div className="comment-card__content">
         <div className="comment-card__metadata">
           <div className="comment-card__author">
-            <UserAvatar alt={`${authorName} profile`} profileId={authorId} />
+          <UserAvatar alt={`${authorName} profile`} src={authorData?.profileImage ?? authorData?.profileImageUrl} profileId={authorId} />
             {authorId ? (
               <Link
                 className="comment-card__author-link"

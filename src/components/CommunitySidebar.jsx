@@ -1,4 +1,5 @@
 import UserAvatar from './UserAvatar'
+import { Link } from 'react-router'
 
 export default function CommunitySidebar({
   name,
@@ -6,6 +7,8 @@ export default function CommunitySidebar({
   memberCount,
   rules,
   ownerName,
+  ownerId,
+  ownerImage,
 }) {
   const displayedRules = rules?.length ? rules : ['---']
 
@@ -33,8 +36,10 @@ export default function CommunitySidebar({
       <section className="community-sidebar__section community-sidebar__owner">
         <h2>Community owner</h2>
         <div className="community-sidebar__owner-profile">
-          <UserAvatar alt={`${ownerName} profile`} profileId={ownerName} />
-          <span>{ownerName}</span>
+          <UserAvatar alt={`${ownerName} profile`} src={ownerImage} profileId={ownerId} />
+          {ownerId ? (
+            <Link to={`/profile/${encodeURIComponent(ownerId)}`}>{ownerName}</Link>
+          ) : <span>{ownerName}</span>}
         </div>
       </section>
     </aside>

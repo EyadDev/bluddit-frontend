@@ -192,7 +192,7 @@ export default function PostPage() {
                 <div className="post-page__author">
                   <UserAvatar
                     alt={`${author?.username ?? 'Unknown user'} profile`}
-                    src={author?.profileImage}
+                    src={author?.profileImage ?? author?.profileImageUrl}
                     profileId={author?.id ?? post?.authorId}
                   />
                   {author?.id ? (
@@ -275,6 +275,8 @@ export default function PostPage() {
               memberCount={community?.memberCount ?? '---'}
               rules={community?.rulesList}
               ownerName={owner?.username ?? '---'}
+              ownerId={owner?.id ?? community?.ownerId}
+              ownerImage={owner?.profileImage ?? owner?.profileImageUrl}
             />
           </aside>
         </div>

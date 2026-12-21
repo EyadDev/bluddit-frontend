@@ -98,6 +98,8 @@ export default function PostCreatePage() {
               memberCount={community?.memberCount ?? '---'}
               rules={community?.rulesList}
               ownerName={owner?.username ?? '---'}
+              ownerId={owner?.id ?? community?.ownerId}
+              ownerImage={owner?.profileImage ?? owner?.profileImageUrl}
             />
           </aside>
         </div>

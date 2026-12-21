@@ -87,6 +87,8 @@ export default function CommunityPage() {
               memberCount={community?.memberCount ?? '---'}
               rules={community?.rulesList}
               ownerName={owner?.username ?? '---'}
+              ownerId={owner?.id ?? community?.ownerId}
+              ownerImage={owner?.profileImage ?? owner?.profileImageUrl}
             />
           </div>
         </div>

@@ -1,22 +1,48 @@
 import userImage from '../assets/profile.png'
-import { Link } from 'react-router'
+import { useRef } from 'react'
+import { createPortal } from 'react-dom'
+import './UserAvatar.css'
 
-export default function UserAvatar({ alt = 'Profile', src, profileId }) {
+export default function UserAvatar({ alt = 'Profile', src, profileId, preview = Boolean(profileId) }) {
+  const dialogRef = useRef(null)
   const image = <img className="avatar interactable user-avatar" src={src || userImage} alt={alt} />
-  const normalizedProfileId = profileId?.replace(/^u\//, '').trim()
 
-  if (!normalizedProfileId) {
-    return image
-  }
+  if (!preview) return image
 
   return (
-    <Link
-      className="user-avatar-link"
-      to={`/profile/${encodeURIComponent(normalizedProfileId)}`}
-      aria-label={`View ${profileId} profile`}
-      onClick={(event) => event.stopPropagation()}
-    >
-      {image}
-    </Link>
+    <>
+      <button
+        type="button"
+        className="user-avatar-link"
+        aria-label={`Enlarge ${alt}`}
+        onClick={(event) => {
+          event.stopPropagation()
+          dialogRef.current?.showModal()
+        }}
+      >
+        {image}
+      </button>
+      {createPortal(
+        <dialog
+          ref={dialogRef}
+          className="avatar-preview"
+          aria-label={alt}
+          onClick={(event) => {
+            event.stopPropagation()
+            if (event.target === event.currentTarget) event.currentTarget.close()
+          }}
+        >
+          <img src={src || userImage} alt={alt} />
+          <button
+            type="button"
+            className="avatar-preview__close"
+            onClick={() => dialogRef.current?.close()}
+          >
+            Close
+          </button>
+        </dialog>,
+        document.body,
+      )}
+    </>
   )
 }

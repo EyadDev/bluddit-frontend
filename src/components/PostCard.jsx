@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import UserAvatar from './UserAvatar'
 import PostActions from './PostActions'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { GetPostComments } from '../api/PostAPI'
 import { GetUserData, GetUserVotes } from '../api/UserAPI'
 import { GetCurrentUserId } from '../api/AuthAPI'
@@ -100,7 +100,7 @@ export default function PostCard({ post }) {
   const authorName = typeof post.author === 'string'
       ? post.author
       : post.author?.username ?? authorData?.username ?? 'Unknown user'
-    const authorId = authorData?.id ?? post.authorId ?? post.author?.id ?? post.author
+    const authorId = authorData?.id ?? post.authorId ?? post.author?.id
     const currentUserId = GetCurrentUserId()
     const isPostAuthor = Boolean(
       currentUserId && post.authorId && String(currentUserId) === String(post.authorId),
@@ -138,8 +138,15 @@ export default function PostCard({ post }) {
       <div className="post-card__content">
         <div className="post-card__metadata">
           <div className="post-card__author">
-            <UserAvatar alt={`${authorName} profile`} src={post.author?.profileImage} profileId={authorId} />
-            <span>{authorName}</span>
+            <UserAvatar alt={`${authorName} profile`} src={authorData?.profileImage ?? authorData?.profileImageUrl ?? post.author?.profileImage} profileId={authorId} />
+            {authorId ? (
+              <Link
+                to={`/profile/${encodeURIComponent(authorId)}`}
+                onClick={(event) => event.stopPropagation()}
+              >
+                {authorName}
+              </Link>
+            ) : <span>{authorName}</span>}
           </div>
           <time dateTime={createdAt}>{displayDate}</time>
         </div>
