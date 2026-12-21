@@ -25,6 +25,7 @@ export default function CommunityPage() {
   const [community, setCommunity] = useState(null);
   const [owner, setOwner] = useState(null);
   const [posts, setPosts] = useState(null);
+  const [visiblePosts, setVisiblePosts] = useState(25);
   const [postSort, setPostSort] = useState('New');
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoadingCurrentUser, setIsLoadingCurrentUser] = useState(() => Boolean(GetCurrentUserId()));
@@ -32,16 +33,19 @@ export default function CommunityPage() {
   const [membershipError, setMembershipError] = useState('');
 
   useEffect(() => {
+    let ignore = false;
     async function loadCommunity() {
       const community = await GetCommunityData(id);
-      if (!community) return;
+      if (ignore || !community) return;
       const owner = await GetUserData(community.ownerId);
 
+      if (ignore) return;
       setCommunity(community);
       setOwner(owner);
     }
 
     loadCommunity();
+    return () => { ignore = true; };
   }, [id]);
 
   useEffect(() => {
@@ -71,13 +75,17 @@ export default function CommunityPage() {
   }, [id]);
 
   useEffect(() => {
+    let ignore = false;
     async function loadPosts() {
+      setPosts(null);
+      setVisiblePosts(25);
       const { sortBy, order } = POST_SORTS[postSort];
       const posts = await GetCommunityPosts(id, sortBy, order);
-      setPosts(posts);
+      if (!ignore) setPosts(Array.isArray(posts) ? posts.filter((post) => post?.id) : []);
     }
 
     loadPosts();
+    return () => { ignore = true; };
   }, [id, postSort]);
 
   const currentUserId = GetCurrentUserId();
@@ -109,7 +117,7 @@ export default function CommunityPage() {
         username: currentUser.username,
         biography: currentUser.biography ?? '',
         communityMemberships: nextMemberships,
-      });
+      }, currentUserId);
 
       if (!updatedUser) {
         setMembershipError('Could not update your community membership. Please try again.');
@@ -124,6 +132,7 @@ export default function CommunityPage() {
           ? updatedUserData.communityMemberships
           : nextMemberships,
       }));
+      window.dispatchEvent(new Event('membership-changed'));
 
       const updatedCommunity = await GetCommunityData(id);
       if (updatedCommunity) setCommunity(updatedCommunity);
@@ -170,7 +179,7 @@ export default function CommunityPage() {
             </div>
             {membershipError && <p role="alert">{membershipError}</p>}
             <section className="community-feed" aria-label="Community posts">
-              {Array.isArray(posts) && posts.map((post) => (
+              {Array.isArray(posts) && posts.slice(0, visiblePosts).map((post) => (
                 <PostCard
                   key={post.id}
                   post={post}
@@ -183,6 +192,11 @@ export default function CommunityPage() {
                   }
                 />
               ))}
+              {Array.isArray(posts) && posts.length > visiblePosts && (
+                <button className="interactable button" type="button" onClick={() => setVisiblePosts((n) => n + 25)}>
+                  Load more
+                </button>
+              )}
             </section>
           </div>
           <div className="community-right">

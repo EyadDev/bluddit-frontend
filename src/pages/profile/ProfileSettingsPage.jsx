@@ -248,7 +248,7 @@ export default function ProfileSettingsPage() {
         return
       }
 
-      const data = await UpdateUser(userId, form.username.trim(), form.about.trim())
+      const data = await UpdateUser({ username: form.username.trim(), biography: form.about.trim() }, userId)
       saved = Boolean(data)
     } else if (activeTab === 'account' && form.password) {
       if (!userId) {

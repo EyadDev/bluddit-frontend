@@ -57,6 +57,7 @@ export default function MainFeed() {
 
   const [posts, setPosts] = useState([])
   const [sortBy, setSortBy] = useState('New')
+  const [limit, setLimit] = useState(25)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -67,7 +68,13 @@ export default function MainFeed() {
       setLoading(true)
       setError('')
 
-      const data = await GetPosts()
+      const sort = {
+        New: ['date', -1],
+        Old: ['date', 1],
+        Top: ['upvotes', -1],
+        Bottom: ['upvotes', 1],
+      }[sortBy]
+      const data = await GetPosts(sort[0], sort[1], limit)
 
       if (ignore) return
 
@@ -76,7 +83,7 @@ export default function MainFeed() {
       } else {
         // Handles either an array response or { result: [...] } / { posts: [...] }
         const list = Array.isArray(data) ? data : (data.result ?? data.posts ?? [])
-        setPosts(list)
+        setPosts(Array.isArray(list) ? list.filter((post) => post?.id) : [])
       }
 
       setLoading(false)
@@ -87,10 +94,11 @@ export default function MainFeed() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [sortBy, limit])
 
   function handleSortChange(event) {
     setSortBy(event.target.value)
+    setLimit(25)
   }
 
   // fixing eyaddev's mistake
@@ -147,6 +155,11 @@ export default function MainFeed() {
                 }
               />
             ))}
+            {posts.length >= limit && (
+              <button className="interactable button" type="button" onClick={() => setLimit((n) => n + 25)}>
+                Load more
+              </button>
+            )}
           </>
         )}
       </div>
@@ -164,13 +177,13 @@ export default function MainFeed() {
             </a>
           </header>
 
-          <iframe
-            key={currentAd.url}
-            src={currentAd.url}
-            title={`${currentAd.name} Advertisement`}
-            className="rail-ad__iframe"
-            loading="lazy"
-          />
+          <a
+            href={currentAd.url === '/?embed=1' ? '/' : currentAd.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit {currentAd.name}
+          </a>
         </section>
       </aside>
     </div>

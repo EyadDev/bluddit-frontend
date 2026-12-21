@@ -41,6 +41,7 @@ export default function ProfilePage() {
   const [shareStatus, setShareStatus] = useState('')
   const [user, setUser] = useState(null)
   const [posts, setPosts] = useState([])
+  const [visiblePosts, setVisiblePosts] = useState(25)
   const [votes, setVotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -53,6 +54,12 @@ export default function ProfilePage() {
     let ignore = false
 
     async function loadProfile() {
+      setUser(null)
+      setPosts([])
+      setVisiblePosts(25)
+      setVotes([])
+      setActiveTab('overview')
+      setShareStatus('')
       if (!targetUserId) {
         setLoading(false)
         setError('Log in to view your profile.')
@@ -74,9 +81,8 @@ export default function ProfilePage() {
         setError('Could not load profile from the server.')
       } else {
         setUser(userData)
-        setPosts(
-          Array.isArray(postsData) ? postsData : (postsData?.result ?? postsData?.posts ?? [])
-        )
+        const list = Array.isArray(postsData) ? postsData : (postsData?.result ?? postsData?.posts)
+        setPosts(Array.isArray(list) ? list.filter((post) => post?.id) : [])
         setVotes(
           Array.isArray(votesData) ? votesData : (votesData?.result ?? votesData?.votes ?? [])
         )
@@ -126,7 +132,7 @@ export default function ProfilePage() {
       if (posts.length === 0) {
         return <p className="profile-activity__empty">{EMPTY_MESSAGES[activeTab]}</p>
       }
-      return posts.map((post) => (
+      return <>{posts.slice(0, visiblePosts).map((post) => (
         <PostCard
           key={post.id}
           post={post}
@@ -136,7 +142,13 @@ export default function ProfilePage() {
             )
           }
         />
-      ))
+      ))}
+        {posts.length > visiblePosts && (
+          <button className="interactable button" type="button" onClick={() => setVisiblePosts((n) => n + 25)}>
+            Load more
+          </button>
+        )}
+      </>
     }
 
     if (activeTab === 'upvoted') {
@@ -219,12 +231,6 @@ export default function ProfilePage() {
             </div>
 
             <div className="profile-actions">
-              {isOwnProfile && (
-                <Link className="interactable button profile-actions__create" to="/post/create">
-                  <span aria-hidden="true">+</span>
-                  Create Post
-                </Link>
-              )}
               <button
                 className="profile-actions__share"
                 type="button"

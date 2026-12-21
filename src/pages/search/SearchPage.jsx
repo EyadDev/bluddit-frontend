@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router'
 import { GetCommunities } from '../../api/CommunityAPI'
 import { GetUsers } from '../../api/UserAPI'
 import CommunityAvatar from '../../components/CommunityAvatar'
+import userImage from '../../assets/profile.png'
 import '../../styles/community.css'
-import '../../styles/search.css'
+import '../../styles/Search.css'
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -139,7 +140,7 @@ export default function SearchPage() {
                     className="search-community-card"
                     onClick={() => handleVisitCommunity(community)}
                   >
-                    <CommunityAvatar />
+                    <CommunityAvatar src={community.profileImageUrl} />
                     <div className="search-community-card__info">
                       <h3>b/{community.name}</h3>
                       <p>{community.description}</p>
@@ -172,7 +173,7 @@ export default function SearchPage() {
                       to={`/profile/${user.id}`}
                       className="search-community-card"
                     >
-                      <CommunityAvatar />
+                      <img className="avatar user-avatar" src={user.profileImage || userImage} alt="" />
                       <div className="search-community-card__info">
                         <h3>u/{user.username}</h3>
                         {bio && <p>{bio}</p>}

@@ -73,22 +73,17 @@ export async function GetPostVotes(id){
 }
 
 export async function GetPostSummary(id){
-    try{
         const token = sessionStorage.getItem("authToken");
+        if (!token) throw new Error("Log in to summarize this post.");
         const response = await fetch(`${API_URL}/ai/posts/${encodeURIComponent(id)}/summary`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}` },
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) throw new Error(data.message || `Failed to summarize post: ${response.status}`);
-
+        if (!data.summary) throw new Error("The server returned no summary.");
         return data.summary;
-    }
-    catch(e){
-        console.log(e);
-        return null;
-    }
 }
 
 export async function GetPostComments(id, sortBy, order){
@@ -130,9 +125,13 @@ export async function CreatePost(communityId, title, body, image){
             body: formData,
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
-        if (!response.ok) throw new Error(data.message || `Post creation failed: ${response.status}`);
+        if (!response.ok) {
+            if (response.status === 403) throw new Error("Join this community before creating a post.");
+            if (response.status === 401) throw new Error("Log in to create a post.");
+            throw new Error(data.message || `Post creation failed: ${response.status}`);
+        }
 
         return data.post;
     }
