@@ -85,7 +85,7 @@ export async function UpdateCommunity(id, name, description, {
         if (removeProfileImage) formData.append("removeProfileImage", "true");
         if (Array.isArray(rulesList)) {
             formData.append("updateRules", "true");
-            rulesList.forEach((rule) => formData.append("rulesList", rule));
+            rulesList.forEach((rule, index) => formData.append(`rulesList[${index}]`, rule));
         }
 
         const response = await fetch(`${API_URL}/communities/${encodeURIComponent(id)}`, {
@@ -187,7 +187,9 @@ export async function CreateCommunity(name, description, {
         if (description !== undefined && description !== null) formData.append("description", description);
         if (bannerImage) formData.append("bannerImage", bannerImage);
         if (profileImage) formData.append("profileImage", profileImage);
-        if (Array.isArray(rulesList)) rulesList.forEach((rule) => formData.append("rulesList", rule));
+        if (Array.isArray(rulesList)) {
+            rulesList.forEach((rule, index) => formData.append(`rulesList[${index}]`, rule));
+        }
 
         const response = await fetch(`${API_URL}/communities`, {
             method: "POST",
