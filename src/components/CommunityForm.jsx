@@ -349,10 +349,7 @@ function CommunityImageField({ kind, initialUrl, value, error, onChange, onError
           clearPreview()
           onChange({ remove: Boolean(initialUrl) })
         }}>Remove</button>}
-        {(value.file || value.remove) && <button type="button" onClick={() => {
-          clearPreview()
-          onChange({})
-        }}>Undo</button>}
+        
       </div>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={selectFile} />
       {error && <p role="alert" className="community-form__error">{error}{' '}
