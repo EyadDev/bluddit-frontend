@@ -257,20 +257,6 @@ export default function CommunityForm({ mode = 'create', communityId, initialVal
                           onChange={(event) => changeRule(index, 'title', event.target.value)}
                         />
                       </div>
-                      <div className="community-rule__field">
-                        <label className="community-form__label" htmlFor={`rule-description-${index}`}>
-                          Description <span className="community-form__optional">Optional</span>
-                        </label>
-                        <MultiRowTextField
-                          id={`rule-description-${index}`}
-                          className="community-form__textarea community-rule__textarea"
-                          placeholder="Explain what this rule means"
-                          rows={2}
-                          maxLength={Math.max(0, 499 - rule.title.trim().length)}
-                          value={rule.description}
-                          onChange={(event) => changeRule(index, 'description', event.target.value)}
-                        />
-                      </div>
                     </div>
                   ))}
                   <button className="community-rules__add" type="button" disabled={form.rules.length >= 20} onClick={() =>
